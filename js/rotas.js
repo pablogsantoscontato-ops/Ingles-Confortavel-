@@ -8,7 +8,7 @@ export const PAGINAS = [
   { id: 'termos', titulo: 'Termos e privacidade', curto: 'Termos', icone: 'escudo', grupo: 'Sobre o site' },
   { id: 'config', titulo: 'Configurações', curto: 'Ajustes', icone: 'config', grupo: 'Preferências' },
 ];
-export const ABAS = [['resultado', 'Resumo'], ['vocabulario', 'Vocabulário'], ['gramatica', 'Gramática'], ['phrasal-verbs', 'Phrasal verbs'], ['expressoes', 'Expressões'], ['assuntos', 'Assuntos'], ['minhas-cartas', 'Minhas cartas'], ['revisar', 'Revisar cartas'], ['melhorar', 'O que melhorar']];
+export const ABAS = [['resultado', 'Resumo'], ['vocabulario', 'Vocabulário'], ['gramatica', 'Gramática'], ['phrasal-verbs', 'Phrasal verbs'], ['expressoes', 'Expressões'], ['conversa', 'Conversa'], ['assuntos', 'Assuntos'], ['minhas-cartas', 'Minhas cartas'], ['revisar', 'Revisar cartas'], ['melhorar', 'O que melhorar']];
 export function lerRota() {
   const h = location.hash.slice(1);
   if (ABAS.some(([id]) => id === h)) return { id: 'resultado', aba: h };

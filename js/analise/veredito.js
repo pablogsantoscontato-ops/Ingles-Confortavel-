@@ -1,6 +1,7 @@
 /* Traduz os números em frases simples. A tela e o PDF usam os mesmos textos. */
 import { NIVEIS, PESOS } from './nota.js';
 import { ESTRUTURAS } from '../dados/gramatica.js';
+import { verTroca } from './troca.js';
 import { TEMAS } from '../dados/temas.js';
 import { PALAVRAS, familiaDe, palavras } from './texto.js';
 const n0 = (n) => Math.round(n).toLocaleString('pt-BR');
@@ -46,6 +47,8 @@ export function prioridades(r, { PHRASAL, EXPRESSOES }) {
   if (fe.length > 20) l.push({ ganho: PESOS.expressoes * (100 - p.expressoes), aba: 'expressoes', titulo: 'Treine mais expressões prontas', texto: `Faltam ${fe.length}, como "${fe[0].en}" e "${fe[Math.min(12, fe.length - 1)].en}".` });
   const fr = [...r.nota.momentos].sort((a, b) => a.pct - b.pct).filter((m) => m.pct < 60);
   if (fr.length) l.push({ ganho: 1800, aba: fr[0].aba, titulo: `Prepare-se para ${fr.length === 1 ? 'uma situação' : `${fr.length} situações`} de conversa`, texto: `Seu deck ajuda pouco a: ${fr.slice(0, 3).map((m) => m.nome.charAt(0).toLowerCase() + m.nome.slice(1)).join('; ')}. Para a primeira, faltam, por exemplo: ${fr[0].faltam.slice(0, 3).map((t) => `"${t}"`).join(', ')}.` });
+  const tr = verTroca(r).filter((t) => t.estado !== 'ok').sort((a, b) => a.n / a.alvo - b.n / b.alvo);
+  if (tr.length > 2) l.push({ ganho: 1200, aba: 'conversa', titulo: 'Treine a troca da conversa', texto: `${tr[0].n ? 'Há poucas cartas' : 'Faltam cartas'} para: ${tr.slice(0, 3).map((t) => t.nome.toLowerCase()).join('; ')}. Use minidiálogos e fale as duas partes em voz alta.` });
   const at = assuntos(r).filter((a) => a.pct < 60);
   if (at.length) l.push({ ganho: 900, aba: 'assuntos', titulo: at.length === 1 ? `Complete o assunto "${at[0].nome}"` : `Complete ${at.length} assuntos do dia a dia`, texto: `Seu deck tem poucas palavras para falar de: ${at.slice(0, 4).map((a) => a.nome.toLowerCase()).join('; ')}${at.length > 4 ? ' e outros' : ''}.` });
   const c = r.cartas;

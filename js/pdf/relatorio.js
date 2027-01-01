@@ -5,6 +5,7 @@ import { SITUACOES } from '../dados/expressoes.js';
 import { PALAVRAS } from '../analise/texto.js';
 import { ALVO_CARTAS, PARECIDAS, SENTIDOS } from '../analise/motor.js';
 import { NIVEIS, PESOS } from '../analise/nota.js';
+import { verTroca, LEITURA } from '../analise/troca.js';
 import { PARTES, RESPOSTA, sinal, nivelDe, pctCob, explicarPerguntas, prioridades, cartoesSugeridos, pontosFortes, assuntos, LISTAS, fonte } from '../analise/veredito.js';
 
 const SITE = 'https://pablogsantoscontato-ops.github.io/Ingles-Confortavel-/';
@@ -179,6 +180,14 @@ function momentos(p, r) {
   p.secao('Em uma conversa de verdade', `Seu deck prepara bem para ${r.nota.prontos} das ${r.nota.momentos.length} situações abaixo. Cada uma junta a gramática, as expressões e os phrasal verbs de que você precisa nessa hora.`);
   [...r.nota.momentos].sort((a, b) => a.pct - b.pct).forEach((m) => { const s = sinal(m.pct); p.cabe(21); p.linha(m.nome, M, p.y + 5, 'forte', 11); p.linha(`${m.pct}%`, L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.barra(M, p.y + 7.6, W, m.pct, C[s[0]]); p.y += 13; p.texto(m.faltam.length ? `Para melhorar: ${m.faltam.slice(0, 6).join('; ')}.` : m.pct === 100 ? 'Você tem tudo o que o site confere aqui.' : 'Tudo já aparece, mas em poucas cartas. Mais algumas frases ajudam a fixar.', { tam: 9.8, c: C.cinza, depois: 3.5 }); });
 }
+/** A troca em tempo real. so = só o que falta ou aparece pouco, com todas as frases sugeridas. */
+function troca(p, r, so = false) {
+  const l = verTroca(r).filter((t) => !so || t.estado !== 'ok'); if (!l.length) return; const f = r.formato, c = r.cartas.analisadas;
+  p.secao('A troca em tempo real', 'O que mantém uma conversa andando além das frases prontas. Os números são cartas do seu deck. Esta parte não entra na nota.');
+  l.forEach((t) => { item(p, t.nome, `${t.uso}${!so && t.estado !== 'ok' && t.sugestoes.length ? ` Para adicionar: ${t.sugestoes.slice(0, 2).map(([a, b]) => `${a} (${semPonto(b)})`).join(' / ')}` : ''}`, LEITURA[t.estado][0], t.n ? `${n0(t.n)}${t.estado === 'pouco' ? ` de ${t.alvo}` : ''} ${t.n === 1 && t.estado !== 'pouco' ? 'carta' : 'cartas'}` : 'Falta'); if (so && t.sugestoes.length) { pares(p, t.sugestoes); p.y += 4; } });
+  p.y += 4; p.texto(`Formato das cartas: ${n0(f.perguntas)} terminam em pergunta (${pc((f.perguntas / c) * 100)}), ${n0(f.longas)} têm 12 palavras ou mais (${pc((f.longas / c) * 100)}) e ${n0(f.curtas)} têm 3 palavras ou menos (${pc((f.curtas / c) * 100)}).`, { tam: 9.8, c: C.cinza });
+  p.texto('Para treinar com o que você já tem: responda em voz alta às cartas que são perguntas, devolva outra pergunta no fim e, se travar, use "Um...", "Well..." ou "Let me think" em vez de parar.', { tam: 9.8, c: C.cinza });
+}
 function cartas(p, r, dados, max = 30) {
   const todas = cartoesSugeridos(r, dados), cs = todas.slice(0, max); if (!cs.length) return;
   p.secao('Cartas sugeridas para o seu deck', 'Frases escolhidas pelo que falta no seu deck, começando pelas que mais ajudam. No site, você baixa estas e outras já no formato do Anki.');
@@ -235,6 +244,7 @@ function melhorias(p, r, dados, m) {
   if (m.situacoes.length) { p.secao('Situações de conversa', 'O que mais falta em cada situação, começando pela mais fraca. As listas completas estão nas próximas partes.');
     const ok = m.situacoes.filter((s) => !s.faltam.length); m.situacoes.filter((s) => s.faltam.length).forEach((s) => { const c = sinal(s.pct)[0]; p.cabe(21); p.linha(s.nome, M, p.y + 5, 'forte', 11); p.linha(`${s.pct}%`, L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.barra(M, p.y + 7.6, W, s.pct, C[c]); p.y += 13; p.texto(`Falta: ${s.faltam.join('; ')}${s.faltam.length > 11 ? '; entre outros' : ''}.`, { tam: 9.8, c: C.cinza, depois: 3.5 }); });
     if (ok.length) p.texto(`Nestas, tudo já aparece, mas em poucas cartas: ${ok.map((s) => s.nome.charAt(0).toLowerCase() + s.nome.slice(1)).join('; ')}. Mais algumas frases ajudam a fixar.`, { tam: 9.8, c: C.cinza }); }
+  troca(p, r, true);
   if (m.gramFalta.length || m.gramPouca.length) { p.secao('Gramática', 'Para cada estrutura: para que serve e uma frase de exemplo para virar carta. As mais importantes vêm primeiro.');
     if (m.gramFalta.length) { p.sub(`Não aparecem no seu deck (${m.gramFalta.length})`, 32); estruturas(p, m.gramFalta, () => 'Falta', 'vermelho'); }
     if (m.gramPouca.length) { p.sub(`Aparecem em poucas cartas (${m.gramPouca.length})`, 32); estruturas(p, m.gramPouca, (e) => `${e.n} de ${e.alvo} cartas`, 'amarelo'); } }
@@ -267,7 +277,7 @@ export async function montarMelhorias(r, dados, jsPDF) {
 export async function montarPDF(r, dados, jsPDF) {
   const p = folha(jsPDF), { d } = p;
   d.setProperties({ title: 'Inglês Confortável: relatório do deck', author: 'Pablo Gonçalves Santos', creator: 'Inglês Confortável' }); d.setLanguage('pt-BR');
-  capa(p, r, dados); plano(p, r, dados); momentos(p, r); cartas(p, r, dados); vocabulario(p, r); gramatica(p, r); phrasal(p, r, dados); expressoes(p, r, dados); temas(p, r); revisao(p, r, dados); metodo(p);
+  capa(p, r, dados); plano(p, r, dados); momentos(p, r); troca(p, r); cartas(p, r, dados); vocabulario(p, r); gramatica(p, r); phrasal(p, r, dados); expressoes(p, r, dados); temas(p, r); revisao(p, r, dados); metodo(p);
   rodapes(p);
   return d;
 }

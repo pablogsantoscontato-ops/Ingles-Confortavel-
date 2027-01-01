@@ -1,0 +1,58 @@
+/* A troca em tempo real: o que mantém uma conversa andando. Cada item é procurado por padrões no texto da carta, sem IA.
+   alvo = quantas cartas o site considera suficientes. É uma escolha do site e não entra na nota. */
+const REDUZ = "gonna|wanna|gotta|kinda|sorta|dunno|lemme|gimme|gotcha|outta|ain't|y'all|whatcha|tryna|coulda|shoulda|woulda|c'mon|cuz|'cause";
+const INI = '(?:^|[.!?,:;] |- )(?:(?:oh|well|yeah|yes|no|wow|so|and|but|ok|okay),? )?', FIM = '(?= *(?:[.!?,;]|$))';
+const re = (s) => new RegExp(s, 'i');
+const BOM = 'great|awesome|amazing|cool|crazy|nice|good|perfect|fantastic|wonderful|terrible|awful|horrible|funny|hilarious|interesting|weird|fair|true|sad|too bad|insane|incredible|lovely|sweet';
+export const TROCA = [
+  { id: 'devolver', nome: 'Devolver a pergunta', alvo: 8, uso: 'Responder e perguntar de volta. É o que mais mantém a conversa andando.',
+    re: [re(`\\b(?:and|but) you(?: guys)?(?: [a-z]+)?\\?`), re(`\\b(?:what|how) about (?:you|yours|yourself|y'all)(?: guys| two| all)?${FIM}`), re(`\\b(?:what's|what is) yours\\?`), re(`\\band (?:yours|yourself)\\?`), re('[.,!] what do you think\\?|^what do you think\\?'), re('\\bi\\b[^?]*[.!] have you\\?$'), re(`\\band (?:what|where|how|who|when) (?:do|are|did|is|was|have) you(?:r)?\\b[^.!?]*\\?`)],
+    nao: re('\\b(?:between|for|me|him|her|them) and you\\b'),
+    ex: [["I'm good, thanks. And you?", 'Estou bem, obrigado. E você?'], ["I'm from Brazil. What about you?", 'Sou do Brasil. E você?'], ['I had a quiet weekend. How about you?', 'Meu fim de semana foi tranquilo. E o seu?'], ["I work from home. And what do you do?", 'Trabalho de casa. E você, o que faz?'], ["My favorite is pizza. What's yours?", 'A minha preferida é pizza. Qual é a sua?'], ["I've never been there. Have you?", 'Nunca fui lá. Você já foi?'], ['I usually get up early. What about you?', 'Costumo acordar cedo. E você?'], ["I'd rather stay in tonight. How about you?", 'Prefiro ficar em casa hoje. E você?']] },
+  { id: 'seguir', nome: 'Seguir o assunto', alvo: 15, uso: 'Perguntar mais sobre o que a pessoa acabou de contar.',
+    re: [re('\\bwhat happened\\b[^.!?]*\\?'), re('\\band then(?: what)?\\?'), re('\\bhow long (?:have|has|did|were|was|are)\\b'), re(`${INI}(?:how come|why not|why is that|why's that|like what|like who|such as|since when|what else|who with|with who|for example|really\\? (?:why|how|when|where|what))\\b[^.!?]*\\?`), re('\\bwhat do you mean\\b'), re('\\btell me more\\b'), re("\\bhow (?:was|were|is|'s) (?:it|that|your|the)\\b[^.!?]*\\?"), re('\\bhow did (?:it|that|you|your|the)\\b[^.!?]*\\?'), re("\\bwhat (?:was|is|are|were) (?:it|that|he|she|they) like\\?|\\bwhat's (?:it|he|she|that) like\\?"), re('\\bwhat (?:kind|sort|type) of\\b[^.!?]*\\?'), re(`\\b(?:was|is) it (?:${BOM}|fun|hard|expensive|worth it)\\?`), re('\\b(?:did|do) you (?:like|enjoy) (?:it|that|them)\\b'), re(`${INI}what if\\b[^.!?]*\\?`), re(`${INI}(?:what|how) about (?!you${FIM}|yours|yourself|you guys|y'all)[^.!?]*\\?`), re('\\bwhat did you (?:do|say|think)\\b')],
+    ex: [['Oh, nice! How was it?', 'Que legal! Como foi?'], ['And then what happened?', 'E aí, o que aconteceu?'], ['How long have you been doing that?', 'Há quanto tempo você faz isso?'], ['What was it like?', 'Como foi? Como era?'], ['Really? How come?', 'Sério? Como assim?'], ['What do you mean by that?', 'O que você quer dizer com isso?'], ['That sounds fun. Tell me more.', 'Parece divertido. Me conta mais.'], ['What kind of music do you like?', 'De que tipo de música você gosta?'], ['How did it go?', 'Como foi? Deu certo?'], ['Did you like it?', 'Você gostou?']] },
+  { id: 'reagir', nome: 'Reagir na hora', alvo: 15, uso: 'Respostas curtas que mostram que você está ouvindo.',
+    re: [re(`${INI}(?:oh,? )?really\\?`), re(`${INI}(?:no way|seriously|for real|wow|awesome|nice|cool|great|exactly|absolutely|definitely|totally|of course|sure|congratulations|congrats|good point|good idea|good for you|good job|lucky you|makes sense|got it|i see|i know|i know, right|i agree|same here|me too|me neither|fair enough|no problem(?: at all)?|no worries|oh no|oh my god|oh my gosh|thank god|sorry to hear that|you're right|that's right|my bad|poor thing|you too|same to you|yeah, i'm good|i see what you mean|i know what you mean|tell me about it|who cares|never mind)${FIM}`), re(`\\b(?:are you (?:serious|kidding)|you're kidding)\\b`), re(`\\b(?:that's|that is|that was|that sounds|sounds|that must be|that must have been) (?:so |really |pretty |just |very |absolutely )?(?:${BOM})${FIM}`), re(`\\bi'm (?:so |really |very )?sorry to hear\\b`), re('\\bi can\'t believe (?:it|that)\\b'), re(`\\bthat makes (?:a lot of )?sense\\b`), re(`${INI}what an? (?:shame|surprise|mess|day|${BOM})\\b`)],
+    nao: re('\\bnot (?:really|sure)\\b'),
+    ex: [['Oh, really?', 'Ah, é mesmo?'], ['No way! Are you serious?', 'Não acredito! Sério?'], ["That's awesome. Good for you!", 'Que demais. Fico feliz por você!'], ["I'm so sorry to hear that.", 'Sinto muito por isso.'], ['Yeah, that makes sense.', 'É, faz sentido.'], ['I know, right?', 'Pois é, né?'], ['Wow, that sounds crazy.', 'Nossa, que loucura.'], ['Same here. I love it too.', 'Eu também. Também adoro.']] },
+  { id: 'tempo', nome: 'Ganhar tempo para pensar', alvo: 6, uso: 'Segurar a vez de falar enquanto você procura a palavra.',
+    re: [re('\\blet me think\\b'), re(`\\blet me see${FIM}|\\blet me see if\\b`), re('\\b(?:give|gimme) (?:me )?(?:just )?(?:a|one) (?:second|sec|minute|moment)\\b'), re('\\b(?:hold|hang) on\\b(?! to)'), re(`\\b(?:just|wait) (?:a|one) (?:second|sec|minute|moment)\\b|${INI}one (?:second|sec|moment)${FIM}`), re(`\\bgood question${FIM}`), re("\\bhow (?:do|can|should) (?:i|you) (?:say|put|explain) (?:this|that|it)\\b"), re("\\bwhat's the word\\b"), re('\\b(?:on|at) the tip of my tongue\\b'), re('\\bi need (?:a (?:second|minute|moment) )?to think\\b')],
+    ex: [["That's a good question. Let me think.", 'Boa pergunta. Deixa eu pensar.'], ['Hold on, let me check.', 'Espera aí, deixa eu ver.'], ['Give me a second to think about it.', 'Me dá um segundo para pensar nisso.'], ['How do I say this?', 'Como é que eu digo isso?'], ["What's the word? It's on the tip of my tongue.", 'Como é a palavra? Está na ponta da língua.'], ['Just a second, please.', 'Só um segundo, por favor.']] },
+  { id: 'hesitar', nome: 'Hesitar com naturalidade', alvo: 6, uso: 'Os sons e pausas que todo mundo faz: um, uh, like.',
+    re: [re('(?:^|[^a-z\'-])(?:u+m+|u+h+m*|e+r+m+|h+m+)(?![a-z\'-])'), re(', like,'), re("\\b(?:i|he|she|we|they|it) (?:was|were) like,|\\b(?:i'm|he's|she's|we're|they're|it's) like,")],
+    ex: [["Um, I'm not sure.", 'Hum, não tenho certeza.'], ['It was, like, really expensive.', 'Foi, tipo, muito caro.'], ["Uh, I think it's on Friday.", 'Ah, acho que é na sexta.'], ['Hmm, maybe later.', 'Hum, talvez mais tarde.'], ['I was like, no way!', 'Eu fiquei tipo: não acredito!'], ["So, um, what are you doing tonight?", 'Então, é... o que você vai fazer hoje à noite?']] },
+  { id: 'emendar', nome: 'Emendar a fala', alvo: 10, uso: 'Palavrinhas que ligam uma ideia na outra: well, I mean, you know, anyway.',
+    re: [re('(?:^|[.!?] |- )(?:well|anyway|actually|basically|honestly|so),'), re('(?:^|[,.!?] )i mean\\b(?! (?:it|that|business))'), re('(?:^|,) ?you know(?:,|\\.\\.\\.|\\?$)'), re('\\bby the way\\b(?! out)'), re('\\bthe thing is\\b'), re('\\bto be honest\\b'), re('\\bspeaking of\\b'), re('\\bas i was saying\\b')],
+    ex: [['Well, it depends.', 'Bom, depende.'], ["I mean, it's not that bad.", 'Quer dizer, não é tão ruim.'], ["It's hard to explain, you know?", 'É difícil de explicar, sabe?'], ['Anyway, what were you saying?', 'Enfim, o que você estava dizendo?'], ['The thing is, I have to work tomorrow.', 'O problema é que eu tenho que trabalhar amanhã.'], ['Actually, I changed my mind.', 'Na verdade, mudei de ideia.'], ["By the way, how's your mom?", 'A propósito, como está a sua mãe?']] },
+  { id: 'reduzida', nome: 'Fala reduzida', alvo: 12, uso: 'Gonna, wanna, gotta e outras formas que você ouve o tempo todo.',
+    re: [re(`(?:^|[^a-z'])(?:${REDUZ})(?![a-z'])`)],
+    ex: [["I'm gonna call you later.", 'Vou te ligar mais tarde.'], ['Do you wanna come?', 'Quer vir?'], ['I gotta go.', 'Tenho que ir.'], ["It's kinda cold in here.", 'Está meio frio aqui.'], ['Lemme help you with that.', 'Deixa eu te ajudar com isso.'], ['I dunno, maybe.', 'Sei lá, talvez.'], ['Gimme a minute.', 'Me dá um minuto.']] },
+  { id: 'dialogo', nome: 'Pergunta e resposta juntas', alvo: 10, uso: 'Cartas em forma de minidiálogo, para treinar a troca e não só a frase solta.',
+    re: [], ex: [['- How was your weekend? - Pretty good! How about yours?', '- Como foi seu fim de semana? - Muito bom! E o seu?'], ["- Do you want some coffee? - Sure, I'd love some.", '- Quer café? - Claro, quero sim.'], ["- What do you do? - I'm a teacher. What about you?", '- O que você faz? - Sou professor. E você?'], ["- Did you like the movie? - Well, it was okay. You?", '- Gostou do filme? - Bom, foi legalzinho. E você?'], ["- Are you free tonight? - Um, let me check. Why?", '- Está livre hoje à noite? - Hum, deixa eu ver. Por quê?'], ["- I got the job! - No way! Congratulations! When do you start?", '- Consegui o emprego! - Não acredito! Parabéns! Quando você começa?']] },
+];
+/** Bit de cada item na ficha da carta (os primeiros 8 são de MARCA). */
+export const bitTroca = (i) => 256 << i;
+export const plano = (t) => t.replace(/[’‘`´]/g, "'").replace(/[–—]/g, '-').replace(/[“”"*]/g, '').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+
+const SO_CHAMA = /^(?:you know what|guess what|right|really|okay|ok|know what|huh|what|see|so what|seriously|oh yeah|are you (?:kidding|serious)(?: me)?)$/i;
+/** Uma pergunta e, logo depois, algo que a responde; ou duas falas marcadas por travessão ou nome. */
+export function temDialogo(t) {
+  const falas = t.match(/(?:^|[.!?] )(?:- ?|[A-Z][a-z]{0,11}: )(?=[A-Za-z"'])/g); if (falas && falas.length >= 2) return true;
+  const m = /^([^?]{3,}?)\?+ +(.+)$/.exec(t); if (!m) return false;
+  const q = m[1].split(/[.!] /).at(-1).replace(/^(?:- ?|[a-z]+, )/i, '').trim(), resp = m[2].split(/(?<=[.!?]) /)[0];
+  return !SO_CHAMA.test(q) && q.split(' ').length >= 2 && !/\?$/.test(resp);
+}
+/** Itens presentes em um texto, somados em bits. */
+export function lerTroca(texto) {
+  const t = plano(texto); let b = 0;
+  TROCA.forEach((x, i) => { if (x.id === 'dialogo' ? temDialogo(t) : x.re.some((r) => r.test(t)) && !(x.nao && x.nao.test(t) && !x.re.some((r) => r.test(t.replace(x.nao, ' '))))) b |= bitTroca(i); });
+  return b;
+}
+const CONTRACAO = /\b[a-z]+n't\b|\b[a-z]+'(?:m|re|ve|ll|d)\b|\b(?:it|he|she|that|what|who|where|how|when|there|here|let|everyone|everything|nobody|something)'s\b/i;
+/** Formato das cartas: quantas são pergunta, longas, curtas e com contração. */
+export function novoFormato() { return { perguntas: 0, longas: 0, curtas: 0, contracoes: 0, audio: 0 }; }
+export function contarFormato(f, texto) { const t = plano(texto), n = (t.match(/[a-z0-9]+(?:['-][a-z0-9]+)*/gi) || []).length; if (/\?["')\]]*$/.test(t)) f.perguntas++; if (n >= 12) f.longas++; if (n <= 3) f.curtas++; if (CONTRACAO.test(t)) f.contracoes++; }
+/** O que a tela e os PDFs mostram: [{ ...item, n, ex, estado, sugestoes }] */
+export const verTroca = (r) => TROCA.map((t, i) => { const x = r.troca[i]; return { ...t, i, n: x.n, doDeck: x.ex, estado: !x.n ? 'falta' : x.n < t.alvo ? 'pouco' : 'ok', sugestoes: t.ex.filter((_, k) => x.sug.includes(k)) }; });
+export const LEITURA = { falta: ['vermelho', 'Falta'], pouco: ['amarelo', 'Poucas cartas'], ok: ['verde', 'Bem treinado'] };

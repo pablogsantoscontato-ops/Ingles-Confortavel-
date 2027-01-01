@@ -13,6 +13,7 @@ import { criarBuscador, criarParecidas, limpa } from './trechos.js';
 import { SENTIDOS_TXT } from '../dados/sentidos.js';
 import { conferirIngles, conferirPortugues, semAcento } from './escrita.js';
 import { MARCA } from './pesquisa.js';
+import { TROCA, lerTroca, bitTroca, novoFormato, contarFormato } from './troca.js';
 import { pontuar } from './nota.js';
 
 export const PHRASAL = PHRASAL_TXT.split('\n').map((l) => { const [v, p, s, n, sig, ex, pt] = l.split('|'); return { v, p: p.split(' '), sep: s === 's', nivel: +n, nome: `${v} ${p}`, sig, ex, pt }; });
@@ -139,6 +140,7 @@ function acharPhrasals(toks, achou) {
   }
 }
 
+const chaveDe = (t) => (t.toLowerCase().replace(/[’`]/g, "'").match(/[a-zà-öø-ÿ0-9']+/g) || []).join(' ');
 const LEVES = new Set('a an the just really very so please well oh hey'.split(' '));
 const igualar = (t) => semAcento(t.toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim();
 /** Junta o mesmo problema de escrita em um item só, com a conta e um exemplo. */
@@ -164,12 +166,14 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
   const rev = { outra: [], nOutra: 0, quase: [], nQuase: 0, ingles: new Map(), portugues: new Map() }, quases = new Map(), fichaQuase = new Map(), traducoes = new Map();
   const sen = SENTIDOS.map((s) => ({ n: 0, tem: s.sentidos.map(() => 0), ex: s.sentidos.map(() => null) }));
   const c = { total: linhas.length, analisadas: 0, repetidas: 0, outraLingua: 0, semIngles: 0, semTraducao: 0, cortadas: 0, ofensivas: 0, frases: 0, soltas: 0, curtas: 0 };
+  const troca = TROCA.map(() => ({ n: 0, ex: [] })), formato = novoFormato();
   let nPalavras = 0;
   const guarda = (alvo, en, pt, mostra) => { alvo.n++; if (mostra && alvo.ex.length < EX) alvo.ex.push([en.slice(0, 180), pt.slice(0, 180)]); };
 
   for (let i = 0; i < linhas.length; i++) {
     if (i % 500 === 0) progresso(i / linhas.length);
     const l = linhas[i];
+    if (l.some((x) => x && /\[sound:|<audio\b/i.test(x))) formato.audio++;
     const cru = l[cols.en] || '', cruPt = cols.pt >= 0 ? l[cols.pt] || '' : '';
     let en = limparCampo(cru.slice(0, LIMITES.campo * 5)), pt = limparCampo(cruPt.slice(0, LIMITES.campo * 5));
     if (en.length > LIMITES.campo) { en = en.slice(0, LIMITES.campo); c.cortadas++; }
@@ -178,7 +182,7 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
       if (pt && !pareceOutraLingua(pt) && pesoIdioma(pt).en > 0.5) [en, pt] = [pt, en]; // carta invertida: usa o outro lado
       else { c.outraLingua++; continue; }
     }
-    const chave = en.toLowerCase().replace(/[’`]/g, "'").match(/[a-zà-öø-ÿ0-9']+/g).join(' ');
+    const chave = chaveDe(en);
     const ptN = igualar(pt);
     if (vistos.has(chave)) {
       const igual = porChave.get(chave); todas.push([en.slice(0, 500), pt.slice(0, 500), igual[2], igual[3], igual[4], igual[5] & ~(MARCA.semTraducao | MARCA.escrita) | (pt ? 0 : cols.pt >= 0 ? MARCA.semTraducao : 0) | (ptN && ptN !== igualar(vistos.get(chave)) ? MARCA.outroSentido : MARCA.repetida)]);
@@ -223,7 +227,8 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
     nPalavras += qtd;
     if (qtd >= 4) c.frases++; else if (qtd === 1) c.soltas++; else c.curtas++;
     if (ofensiva) c.ofensivas++;
-    const ficha = [en.slice(0, 500), pt.slice(0, 500), [...g], [...p], [...x], (qtd >= 4 ? MARCA.frase : 0) | (en.includes('?') ? MARCA.pergunta : 0) | (qtd === 1 ? MARCA.solta : 0) | (cols.pt >= 0 && !pt ? MARCA.semTraducao : 0) | (errosEn.length + errosPt.length ? MARCA.escrita : 0) | (jaQuase ? MARCA.quase : 0)];
+    const bitsTroca = lerTroca(en); contarFormato(formato, en); troca.forEach((t, k) => { if (bitsTroca & bitTroca(k)) guarda(t, en, pt, !ofensiva); });
+    const ficha = [en.slice(0, 500), pt.slice(0, 500), [...g], [...p], [...x], (qtd >= 4 ? MARCA.frase : 0) | (en.includes('?') ? MARCA.pergunta : 0) | (qtd === 1 ? MARCA.solta : 0) | (cols.pt >= 0 && !pt ? MARCA.semTraducao : 0) | (errosEn.length + errosPt.length ? MARCA.escrita : 0) | (jaQuase ? MARCA.quase : 0) | bitsTroca];
     todas.push(ficha); porChave.set(chave, ficha); if (jaQuase && fichaQuase.has(quase)) fichaQuase.get(quase)[5] |= MARCA.quase; else if (quase) fichaQuase.set(quase, ficha);
     daCarta.forEach((k) => usos[k]++);
     g.forEach((k) => guarda(gram[k], en, pt, !ofensiva)); p.forEach((k) => guarda(phr[k], en, pt, !ofensiva)); x.forEach((k) => guarda(exp[k], en, pt, !ofensiva));
@@ -244,11 +249,13 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
   const ganho = (n) => faltam.slice(0, n).reduce((s, k) => s + PALAVRAS[k].n, 0) / TOTAL_USO * 100;
   const uso = [...usos.subarray(0, 5000)];
   const r = {
-    versao: 7, quando: new Date().toISOString(), nome: limparCampo(nome).slice(0, 120), deck: limparCampo(deck) || limparCampo([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
+    versao: 8, quando: new Date().toISOString(), nome: limparCampo(nome).slice(0, 120), deck: limparCampo(deck) || limparCampo([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
     invertido: cols.pt >= 0 && cols.en > cols.pt, temTraducao: cols.pt >= 0,
     cartas: c, palavras: nPalavras, media: nPalavras / c.analisadas,
     vocab: { uso, familias: conhecidas + fora.size, naLista: conhecidas, firmes, cobertura: (cob / TOTAL_USO) * 100, faixas, faltam, tem: [...usos].map((n, k) => [k, n]).filter(([k, n]) => n && k < 3000), ganho100: ganho(100), ganho300: ganho(300) },
-    gramatica: gram, phrasal: phr, expressoes: exp, parecidas: par, sentidos: sen, repetidos,
+    gramatica: gram, phrasal: phr, formato,
+    troca: troca.map((t, k) => ({ ...t, sug: TROCA[k].ex.flatMap(([f], j) => (vistos.has(chaveDe(f)) ? [] : [j])) })), // só sugere frase que ainda não está no deck
+    expressoes: exp, parecidas: par, sentidos: sen, repetidos,
     revisar: { outra: rev.outra, nOutra: rev.nOutra, quase: rev.quase, nQuase: rev.nQuase, mesma: [...traducoes].filter(([, l]) => l.length > 1).slice(0, 80).map(([, l]) => l), ingles: porUso(rev.ingles), portugues: porUso(rev.portugues) },
     fontes: FONTES.map(({ id, palavras: l }) => { const falta = l.filter((w) => { const k = familiaDe(w); return k === undefined ? !fora.has(w) : !usos[k]; }); return { id, n: l.length, tem: l.length - falta.length, pct: (1 - falta.length / l.length) * 100, faltam: falta.slice(0, 800) }; }),
     temas: TEMAS.map((t) => ({ faltam: t.palavras.filter((w) => !usos[familiaDe(w)]) })), // assuntos do dia a dia: o que o deck ainda não tem

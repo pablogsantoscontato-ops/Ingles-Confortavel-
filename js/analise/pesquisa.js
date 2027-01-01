@@ -4,7 +4,7 @@ import { raizDe } from './raizes.js';
 import { semAcento } from './escrita.js';
 
 /** Marcas de cada carta, somadas em um número só. */
-export const MARCA = { frase: 1, pergunta: 2, solta: 4, semTraducao: 8, repetida: 16, escrita: 32, quase: 64, outroSentido: 128 };
+export const MARCA = { frase: 1, pergunta: 2, solta: 4, semTraducao: 8, repetida: 16, escrita: 32, quase: 64, outroSentido: 128, devolver: 256, seguir: 512, reagir: 1024, tempo: 2048, hesitar: 4096, emendar: 8192, reduzida: 16384, dialogo: 32768 }; // os oito últimos: js/analise/troca.js
 const simples = (t) => semAcento(t.toLowerCase()).replace(/['’`´]/g, '');
 const PARTES = /[a-z0-9]+/g;
 const fam = (w) => { const b = verboBase(w); return familiaDe(b) ?? familiaDe(w); };
@@ -22,11 +22,11 @@ const igualEn = (w, q, f, modo) => w === q || (modo !== 'exata' && ((f !== undef
 const igualPt = (w, q, modo) => w === q || (modo !== 'exata' && q.length > 2 && w.startsWith(q));
 
 /** lado: '' os dois, 'en' ou 'pt'. filtros: { marca, g, p, x, tema } com tema = Set de famílias. Devolve as cartas na ordem do deck. */
-export function pesquisar(indice, q, { lado = '', modo = 'familia', faixa = 0, marca = 0, g = -1, p = -1, x = -1, tema = null } = {}) {
+export function pesquisar(indice, q, { lado = '', modo = 'familia', faixa = 0, marca = 0, marca2 = 0, g = -1, p = -1, x = -1, tema = null } = {}) {
   const b = lerBusca(q), qs = b.palavras.map((w) => [w, fam(w)]), en = lado !== 'pt', pt = lado !== 'en';
   return indice.filter((i) => {
     const c = i.c;
-    if (marca && !(c[5] & marca)) return false;
+    if (marca && !(c[5] & marca)) return false; if (marca2 && !(c[5] & marca2)) return false;
     if (g >= 0 && !c[2].includes(g)) return false; if (p instanceof Set ? !c[3].some((k) => p.has(k)) : p >= 0 && !c[3].includes(p)) return false; if (x >= 0 && !c[4].includes(x)) return false;
     if (faixa && !naFaixa(i, faixa)) return false;
     if (tema && !i.en.some((w) => tema.has(fam(w)))) return false;

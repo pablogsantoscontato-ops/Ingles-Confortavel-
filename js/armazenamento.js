@@ -1,5 +1,5 @@
 /* Preferências e último resultado, só neste navegador. Sem armazenamento disponível, o site segue funcionando na memória. */
-export const VERSAO = 7; // muda quando a análise muda: o resultado antigo é descartado
+export const VERSAO = 8; // muda quando a análise muda: o resultado antigo é descartado
 const PREFIXO = 'ingles-confortavel:';
 const PADRAO = { tema: 'escuro', texto: 'normal', animacoes: 'normais', guardar: true, repetidas: true, sentidos: true, parecidas: true, escrita: true };
 const ler = (k) => { try { return JSON.parse(localStorage.getItem(PREFIXO + k)); } catch { return null; } };
@@ -17,7 +17,7 @@ const numeros = (o) => !!o && typeof o === 'object' && Object.values(o).every(Nu
 const contados = (l) => Array.isArray(l) && l.length > 0 && l.every((x) => x && Number.isFinite(x.n) && Array.isArray(x.ex));
 export function resultadoValido(r) {
   try {
-    return r.versao === VERSAO && typeof r.nome === 'string' && typeof r.deck === 'string' && !Number.isNaN(Date.parse(r.quando)) && Number.isFinite(r.media) && numeros(r.cartas) && contados(r.gramatica) && contados(r.phrasal) && contados(r.expressoes)
+    return r.versao === VERSAO && typeof r.nome === 'string' && typeof r.deck === 'string' && !Number.isNaN(Date.parse(r.quando)) && Number.isFinite(r.media) && numeros(r.cartas) && contados(r.gramatica) && contados(r.phrasal) && contados(r.expressoes) && contados(r.troca) && r.troca.every((x) => Array.isArray(x.sug)) && numeros(r.formato)
       && Number.isFinite(r.vocab.cobertura) && Number.isFinite(r.vocab.familias) && ['uso', 'faltam'].every((k) => Array.isArray(r.vocab[k]) && r.vocab[k].every(Number.isInteger)) && r.vocab.tem.every((x) => x.every(Number.isInteger)) && r.vocab.faixas.every(numeros)
       && Number.isFinite(r.nota.total) && numeros(r.nota.partes) && Array.isArray(r.nota.momentos) && !JSON.stringify(r.nota).includes('<') && Array.isArray(r.temas) && Array.isArray(r.parecidas) && Array.isArray(r.sentidos) && Array.isArray(r.fontes) && !!r.revisar;
   } catch { return false; }

@@ -11,6 +11,7 @@ import { ESTRUTURAS, GRUPOS } from '../dados/gramatica.js';
 import { SITUACOES } from '../dados/expressoes.js';
 import { PHRASAL, EXPRESSOES, ALVO_CARTAS, PARECIDAS, GRUPOS_PARECIDAS, SENTIDOS } from '../analise/motor.js';
 import { PALAVRAS, familiaDe } from '../analise/texto.js';
+import { verTroca, LEITURA } from '../analise/troca.js';
 import { parentes } from '../analise/raizes.js';
 import { NGSL_FALADO, CEFR } from '../dados/fontes.js';
 import { TEMAS } from '../dados/temas.js';
@@ -35,7 +36,7 @@ function resumo(el, r) {
   <ul class="perguntas3">${explicarPerguntas(r).map((q) => `<li class="card entra"><h3>${q.p}</h3><p class="resposta ${RESPOSTA[q.s][0]}">${RESPOSTA[q.s][1]}</p><p class="mini">${q.texto}</p></li>`).join('')}</ul>
   <section class="card entra"><div class="card-cab"><h2>Em uma conversa de verdade, seu deck ajuda você a</h2></div>
     <ul class="partes largas">${[...r.nota.momentos].sort((a, b) => a.pct - b.pct).map((m) => { const s = sinal(m.pct); return `<li><a href="#${m.aba}"><span class="parte-nome">${m.nome}</span>${barra(m.pct, s[0])}<b>${m.pct}%</b>${pilula(s)}${icone('dir')}</a></li>`; }).join('')}</ul>
-    <p class="nota-rodape">Junta a gramática, as expressões e os phrasal verbs que cada situação pede. Começa pelo que está mais fraco.</p></section>
+    <p class="nota-rodape">Junta a gramática, as expressões e os phrasal verbs que cada situação pede. Começa pelo que está mais fraco. <a href="#conversa">Veja também a troca em tempo real</a>: devolver a pergunta, reagir e ganhar tempo.</p></section>
   <section class="card dois entra"><div><h2>Pontos fortes</h2>${pf.length ? `<ul class="fortes">${pf.map((t) => `<li>${icone('check')}<span>${t}</span></li>`).join('')}</ul>` : '<p class="mini">Ainda não há um ponto forte claro. As cartas que faltam ao lado são um bom começo.</p>'}</div>
     <div><h2>Onde precisa melhorar</h2>${pr.length ? `<ul class="fracos">${pr.slice(0, 4).map((p) => `<li>${icone('alvo')}<span>${p.aba ? `<a href="#${p.aba}">${esc(p.titulo)}</a>` : esc(p.titulo)}</span></li>`).join('')}</ul>` : '<p class="mini">Nada urgente. Continue revisando.</p>'}</div></section>
   <section class="card entra"><div class="card-cab"><h2>Como está cada parte</h2></div>
@@ -161,6 +162,21 @@ function expressoes(el, r) {
 }
 
 /* ---------- Assuntos do dia a dia ---------- */
+/* ---------- Conversa: a troca em tempo real ---------- */
+function conversaViva(el, r) {
+  const l = verTroca(r), ok = l.filter((x) => x.estado === 'ok').length, f = r.formato, c = r.cartas.analisadas, parte = (n) => `${num(n)} (${porc((n / c) * 100)})`;
+  el.innerHTML = `${cabLista('partes da troca em tempo real estão bem treinadas', `${ok} de ${l.length}`, 'Saber frases prontas é metade da conversa. A outra metade é devolver a pergunta, reagir, seguir o assunto e ganhar tempo. Abra um item para ver suas cartas e frases para criar outras. Esta parte não entra na nota.')}
+  <section class="card entra"><div class="card-cab"><h2>Formato das suas cartas</h2></div><dl class="fatos">${[['Terminam em pergunta', parte(f.perguntas)], ['Têm 12 palavras ou mais', parte(f.longas)], ['Têm 3 palavras ou menos', parte(f.curtas)], ['Têm contração (I\'m, don\'t, it\'s)', parte(f.contracoes)], ['Citam áudio no arquivo', num(f.audio)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+    <p class="nota-rodape">As porcentagens são sobre as ${num(c)} cartas analisadas, sem as repetidas. Frases curtas não são um problema: na conversa de verdade a maioria das falas é curta.${f.audio ? ' O TXT traz só o nome do áudio, então o site não consegue avaliar o som.' : ''}</p></section>
+  <section class="card entra"><div class="card-cab"><h2>Como treinar com as cartas que você já tem</h2></div><ol class="passos"><li><b>Responda em voz alta</b><span>Quando a carta for uma pergunta, responda com algo seu antes de virar.</span></li><li><b>Devolva</b><span>Termine a resposta com "And you?", "What about you?" ou outra pergunta.</span></li><li><b>Não pare no silêncio</b><span>Se travar, use "Um...", "Let me think" ou "Well..." e continue em inglês.</span></li><li><b>Pratique com alguém</b><span>O deck guarda as frases. A velocidade vem de usar com outra pessoa.</span></li></ol></section>`;
+  const caixa = $('#lista', el); caixa.className = 'sanfona';
+  l.forEach((t) => caixa.appendChild(itemSanfona({ id: `t-${t.id}`, titulo: t.nome, termos: [], rotuloCat: t.n ? plural(t.n, 'carta', 'cartas') : 'Falta', corCat: LEITURA[t.estado][0], corpo: (box) => {
+    const lista = (x) => `<ul class="exs">${x.map(([en, pt]) => `<li><span lang="en">${esc(en)}</span><small>${esc(pt)}</small></li>`).join('')}</ul>`, s = t.sugestoes;
+    box.innerHTML = `<p>${t.uso} ${t.estado === 'ok' ? 'Seu deck já treina bem isto.' : `O site sugere pelo menos ${t.alvo} cartas.`}</p>${t.doDeck.length ? `<h4>No seu deck</h4>${lista(t.doDeck)}<button type="button" class="btn btn-sec btn-peq ver-cartas">${t.n === 1 ? 'Ver a carta' : `Ver as ${num(t.n)} cartas`}</button>` : ''}${s.length ? `<h4>Frases para criar cartas</h4>${lista(s)}<button type="button" class="btn btn-sec btn-peq copiar-frases">${icone('copiar')} Copiar cartas</button>` : ''}`;
+    $('.ver-cartas', box)?.addEventListener('click', () => abrirCartas({ conversa: t.id })); $('.copiar-frases', box)?.addEventListener('click', () => copiar(s.map(([en, pt]) => `${en}\t${pt}`).join('\n'), 'Cartas copiadas'));
+  } })));
+}
+
 function assuntos(el, r) {
   const l = lerAssuntos(r), bons = l.filter((a) => a.pct >= 70).length;
   el.innerHTML = cabLista('assuntos do dia a dia têm palavras suficientes no seu deck', `${bons} de ${l.length}`, 'O site confere de 20 a 27 palavras por assunto e considera suficiente ter 70% delas. Abra um assunto para ver o que falta e frases prontas para criar cartas. Esta parte não entra na nota.');
@@ -249,7 +265,7 @@ function melhorar(el, r) {
   desenhar();
 }
 
-const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, assuntos, 'minhas-cartas': minhasCartas, revisar, melhorar };
+const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, conversa: conversaViva, assuntos, 'minhas-cartas': minhasCartas, revisar, melhorar };
 async function pdf(botao, r) {
   if (botao.disabled) return; botao.disabled = true; const antes = botao.innerHTML; botao.innerHTML = `${icone('reiniciar', 'girando')} Preparando o PDF`;
   try { const m = await import('../pdf/relatorio.js'); const { blob, nome } = await m.gerarPDF(r, { ...DADOS, prefs: prefs() }, botao.dataset.pdf === 'melhorias'); baixar(nome, blob); aviso('Relatório baixado'); } catch (e) { console.error(e); aviso('Não foi possível gerar o PDF. Recarregue a página e tente de novo.', 'erro', 5000); }
