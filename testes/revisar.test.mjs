@@ -1,6 +1,6 @@
 /* Revisão das cartas: acentos, escrita, repetidas, quase iguais e sentidos. */
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { conferirIngles, conferirPortugues } from '../js/analise/escrita.js'; import { analisar, SENTIDOS, PARECIDAS } from '../js/analise/motor.js';
+import { conferirIngles, conferirPortugues } from '../js/analise/escrita.js'; import { analisar, SENTIDOS, PARECIDAS, EXPRESSOES } from '../js/analise/motor.js';
 import { EXEMPLO } from '../js/dados/exemplo.js'; import { TEMAS } from '../js/dados/temas.js'; import { ESTRUTURAS } from '../js/dados/gramatica.js'; import { PHRASAL_TXT } from '../js/dados/phrasal.js'; import { EXPRESSOES_TXT } from '../js/dados/expressoes.js';
 const tem = (l, de, para) => l.some(([a, b]) => a === de && b === para);
 
@@ -14,7 +14,7 @@ test('inglês: apóstrofo, acento que não existe e erros comuns', () => {
   for (const f of ["I don't know.", 'Let’s go to a café.', 'I live in São Paulo.', 'The dog ate its food.', 'Is this your right hand?', 'We ate, then left.', 'A naïve fiancé', "It's mine, I think."]) assert.deepEqual(conferirIngles(f), [], f);
 });
 test('todos os textos do próprio site passam na conferência', () => {
-  const pares = [...EXEMPLO.split('\n').filter((l) => l[0] !== '#').map((l) => l.split('\t')), ...TEMAS.flatMap((t) => t.frases), ...ESTRUTURAS.map((e) => [e.ex, e.pt]), ...PHRASAL_TXT.split('\n').map((l) => l.split('|').slice(5)), ...EXPRESSOES_TXT.split('\n').map((l) => ['', l.split('|')[2]]), ...PARECIDAS.flatMap((p) => p.lados.map((l) => [l.ex, l.pt])), ...SENTIDOS.flatMap((s) => s.sentidos.map((x) => [x.ex, x.pt]))];
+  const pares = [...EXEMPLO.split('\n').filter((l) => l[0] !== '#').map((l) => l.split('\t')), ...TEMAS.flatMap((t) => t.frases), ...ESTRUTURAS.map((e) => [e.ex, e.pt]), ...PHRASAL_TXT.split('\n').map((l) => l.split('|').slice(5)), ...EXPRESSOES.map((e) => ['', e.pt]), ...[].map((l) => ['', l.split('|')[2]]), ...PARECIDAS.flatMap((p) => p.lados.map((l) => [l.ex, l.pt])), ...SENTIDOS.flatMap((s) => s.sentidos.map((x) => [x.ex, x.pt]))];
   assert.ok(pares.length > 800); assert.deepEqual(pares.flatMap(([en, pt]) => [...conferirIngles(en).map((x) => [...x, en]), ...conferirPortugues(pt || '').map((x) => [...x, pt])]), []);
 });
 test('repetidas, quase iguais, mesma frente com outro sentido e mesma tradução', () => {

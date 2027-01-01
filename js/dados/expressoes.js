@@ -198,3 +198,159 @@ combina|~catch the bus;~catch a flight;~catch the train|Pegar o ônibus, o voo, 
 combina|~change my mind;~change your mind|Mudar de ideia
 combina|~break the law;~break a promise;~break the rules|Quebrar a lei, uma promessa, as regras
 combina|~miss the bus;~miss the train;~miss the flight;~miss my flight|Perder o ônibus, o trem, o voo`;
+
+/* Para ir além: também muito usadas, mas valem metade na nota. */
+export const EXPRESSOES_EXTRA_TXT = `abrir|Good to see you;Nice to see you;Great to see you|Bom te ver
+abrir|What have you been up to;What are you up to|O que você anda fazendo?
+abrir|How was your weekend;How was your trip|Como foi o seu fim de semana?
+abrir|It was nice meeting you;It was nice talking to you;Nice talking to you|Foi um prazer falar com você
+abrir|Have a safe trip;Have a safe flight;Drive safe|Boa viagem
+abrir|I'd better get going;I should go|É melhor eu ir
+abrir|Make yourself at home|Fique à vontade
+reagir|That's too much|Isso é demais
+reagir|Good point;That's a good point|Bem lembrado
+reagir|I'm so happy for you;I'm happy for you|Estou feliz por você
+reagir|Thank God;Thank goodness|Graças a Deus
+reagir|That's not fair;It's not fair|Isso não é justo
+reagir|What a surprise;What a mess;What a day|Que surpresa; que bagunça; que dia
+reagir|That sucks;This sucks|Que droga
+reagir|I'm proud of you|Tenho orgulho de você
+reagir|That's hilarious;That's so funny|Que engraçado
+reagir|Oh my God;Oh my gosh|Meu Deus
+reagir|You're welcome to|Fique à vontade para...
+reagir|No kidding|Não brinca
+reagir|It happens|Acontece
+reagir|I get it;I got it|Eu entendo
+tempo|What was I saying;Where was I|O que eu estava dizendo mesmo?
+tempo|That reminds me|Isso me lembra
+tempo|As I was saying;Like I said|Como eu dizia
+tempo|How can I put this;How should I put this|Como eu posso dizer
+tempo|It's on the tip of my tongue|Está na ponta da língua
+tempo|Can you speak slower;Could you speak more slowly;Could you slow down|Pode falar mais devagar?
+tempo|What does that mean;What does it mean;What does this mean|O que isso significa?
+tempo|In fact;As a matter of fact|Na verdade; de fato
+tempo|On the other hand|Por outro lado
+tempo|After all|Afinal
+tempo|The point is|A questão é
+tempo|If I'm not mistaken|Se não me engano
+tempo|Let me put it this way|Deixa eu dizer de outro jeito
+tempo|Correct me if I'm wrong|Me corrija se eu estiver errado
+pedir|Can you do me a favor|Me faz um favor
+pedir|Is there any way;Is there a way|Tem algum jeito de...?
+pedir|Can you show me;Could you show me|Pode me mostrar?
+pedir|Can you tell me;Could you tell me|Pode me dizer...?
+pedir|Help yourself|Sirva-se
+pedir|It's on me;My treat|É por minha conta
+pedir|After you|Você primeiro
+pedir|Sorry to bother you|Desculpa incomodar
+pedir|Sorry about that;I'm sorry about|Desculpa por isso
+pedir|It's my fault;My fault|A culpa é minha
+pedir|Would it be possible|Seria possível...?
+pedir|I owe you one|Te devo uma
+opinar|If I were you|Se eu fosse você
+opinar|That's not the case|Não é o caso
+opinar|I have mixed feelings|Estou dividido
+opinar|As far as I'm concerned|No que me diz respeito
+opinar|It's a waste of time;Waste of time|É perda de tempo
+opinar|You have a point;You've got a point|Você tem certa razão
+opinar|I'm into _;I'm not into _|Eu curto...
+opinar|I'm a big fan of;Not a big fan of|Sou muito fã de...
+opinar|It's not my thing;Not my thing|Não é a minha praia
+opinar|I see what you mean;I see your point|Entendo o que você quer dizer
+opinar|Maybe you're right|Talvez você tenha razão
+opinar|There's no point in;There is no point|Não adianta
+opinar|I can't stand|Não suporto
+rotina|I'm starving|Estou morrendo de fome
+rotina|I'm exhausted;I'm worn out|Estou exausto
+rotina|I'm broke|Estou sem dinheiro
+rotina|I'm in the middle of|Estou no meio de
+rotina|I'm busy;I've been busy|Estou ocupado
+rotina|First of all|Antes de tudo
+rotina|Right away|Agora mesmo, imediatamente
+rotina|In advance|Com antecedência
+rotina|By accident|Sem querer
+rotina|By heart|De cor
+rotina|In a row|Seguidos, um atrás do outro
+rotina|Once again;One more time|Mais uma vez
+rotina|Every other day|Dia sim, dia não
+rotina|Day off;Days off|Dia de folga
+rotina|Out of nowhere;Out of the blue|Do nada
+rotina|For a while|Por um tempo
+rotina|All of a sudden|De repente
+rotina|Last minute;At the last minute|Última hora
+rotina|On the phone|No telefone
+rotina|Instead of|Em vez de
+informal|It's all good;All good|Sem problema
+informal|I'm down;I'm in|Topo
+informal|Give me a break|Dá um tempo
+informal|It's killing me|Está me matando
+informal|Piece of cake|Moleza
+informal|You bet|Pode apostar
+informal|Screw it;Forget it|Esquece
+informal|Get out of here|Sai daqui; não brinca
+informal|Knock it off;Cut it out|Para com isso
+informal|I messed up;I screwed up|Eu vacilei
+informal|Hit me up|Me chama
+informal|I'm kidding;Just kidding|Estou brincando
+informal|Are you sure|Tem certeza?
+informal|Guess what|Adivinha
+informal|What's the big deal|Qual é o problema?
+informal|Good call|Boa ideia
+informal|Gimme;Lemme see|Me dá
+informal|Hell yeah;Hell no|Com certeza; de jeito nenhum
+informal|Or something;Or whatever|Ou algo assim
+informal|And stuff;Stuff like that|E coisas assim
+combina|~have a fight;~have an argument|Brigar, discutir
+combina|~have a party|Dar uma festa
+combina|~have a chance|Ter uma chance
+combina|~have an idea|Ter uma ideia
+combina|~make a list|Fazer uma lista
+combina|~make noise|Fazer barulho
+combina|~make a difference|Fazer diferença
+combina|~make a deal|Fechar um acordo
+combina|~make a phone call;~make a call|Fazer uma ligação
+combina|~make progress|Progredir
+combina|~make a promise;~keep a promise|Fazer, cumprir uma promessa
+combina|~make the bed|Arrumar a cama
+combina|~make an appointment|Marcar uma consulta
+combina|~do exercise;~do some exercise|Fazer exercício
+combina|~do business|Fazer negócios
+combina|~do research|Fazer uma pesquisa
+combina|~take notes|Fazer anotações
+combina|~take a class;~take classes|Fazer uma aula
+combina|~take medicine;~take a pill|Tomar remédio
+combina|~take a risk;~take a chance|Arriscar
+combina|~take advantage of|Aproveitar; se aproveitar
+combina|~take responsibility|Assumir a responsabilidade
+combina|~get a haircut|Cortar o cabelo
+combina|~get some rest;~get some sleep|Descansar
+combina|~get in trouble;~get into trouble|Se meter em confusão
+combina|~get sick|Ficar doente
+combina|~get a ticket|Levar uma multa; comprar um ingresso
+combina|~get in shape;~stay in shape|Entrar em forma
+combina|~give a ride;~give me a ride;~get a ride|Dar carona
+combina|~give advice;~give some advice|Dar conselho
+combina|~run errands;~run an errand|Resolver coisas na rua
+combina|~do the shopping;~go grocery shopping|Fazer compras
+combina|~set the table|Pôr a mesa
+combina|~set an alarm;~set the alarm|Colocar o despertador
+combina|~pay cash;~pay by card|Pagar em dinheiro, no cartão
+combina|~raise money|Arrecadar dinheiro
+combina|~solve a problem;~fix a problem|Resolver um problema
+combina|~fall in love|Se apaixonar
+combina|~break up with|Terminar com
+combina|~tell a joke;~tell a story|Contar uma piada, uma história
+combina|~lose weight;~gain weight|Emagrecer, engordar
+combina|~lose my temper;~lose my mind|Perder a paciência, a cabeça
+combina|~learn a lesson|Aprender a lição
+combina|~meet a deadline|Cumprir um prazo
+combina|~cost a fortune|Custar uma fortuna
+combina|~miss a call;~miss a class|Perder uma ligação, uma aula
+combina|~brush my teeth|Escovar os dentes
+combina|~get dressed|Se vestir
+combina|~call in sick|Avisar que está doente e não vai
+combina|heavy rain;heavy traffic|Chuva forte, trânsito pesado
+combina|strong coffee;strong accent|Café forte, sotaque forte
+combina|high school|Ensino médio
+combina|best friend|Melhor amigo
+combina|fast food;junk food|Comida rápida, besteira`;

@@ -45,6 +45,24 @@ can't|não conseguir ou não poder|can not|I can't hear you.|Não consigo te ouv
 = Every day e everyday
 every day|todo dia|every day|I study every day.|Estudo todo dia.
 everyday|comum, do dia a dia|everyday|These are my everyday shoes.|Estes são meus sapatos do dia a dia.
+= Forget to do e forget doing
+forget to + verbo|esquecer de fazer|forget/forgets/forgot/forgotten/forgetting to @B|I forgot to call you.|Esqueci de te ligar.
+forget + -ing|esquecer algo que viveu|forget/forgets/forgot/forgotten @G|I'll never forget meeting you.|Nunca vou esquecer de quando te conheci.
+= All day e every day
+all day|o dia inteiro|all day|I worked all day.|Trabalhei o dia inteiro.
+every day|todos os dias|every day|I work every day.|Trabalho todos os dias.
+= At the end e in the end
+at the end|no fim de algo: filme, mês, rua|at the end|He dies at the end of the movie.|Ele morre no fim do filme.
+in the end|no fim das contas, por fim|in the end|In the end, we stayed home.|No fim, ficamos em casa.
+= I'm good at e I'm good with
+good at|ser bom em uma atividade|good/great/bad/terrible at|She's good at math.|Ela é boa em matemática.
+good with|ter jeito com pessoas ou coisas|good/great/bad/terrible with|He's good with kids.|Ele tem jeito com crianças.
+= Hear of e hear from
+hear of|saber que existe|hear/heard of|I've never heard of that band.|Nunca ouvi falar dessa banda.
+hear from|ter notícias de alguém|hear/heard/hearing from|I haven't heard from her.|Não tive notícias dela.
+= Get in e get on
+get in|entrar no carro ou táxi|get/gets/got/getting in|Get in the car.|Entre no carro.
+get on|subir no ônibus, trem ou avião|get/gets/got/getting on|We got on the bus.|Entramos no ônibus.
 #palavras|Palavras quase iguais
 = Bored e boring
 bored, tired, interested|como a pessoa se sente|bored/tired/interested/excited/surprised/confused/annoyed/scared/frustrated/disappointed/relaxed/shocked/embarrassed|I'm bored.|Estou entediado.
@@ -91,6 +109,24 @@ won't|não vai (will not)|will not|I won't go.|Eu não vou.
 = There e their
 there|lá; existe|there|The car is there.|O carro está lá.
 their|deles, delas|their|Their car is new.|O carro deles é novo.
+= Thing e think
+thing|coisa|thing/things|That's a good thing.|Isso é uma coisa boa.
+think|pensar, achar|think/thinks/thought/thinking|I think you're right.|Acho que você tem razão.
+= Though e through
+though|embora; mesmo assim|though|It was fun, though.|Foi divertido, mesmo assim.
+through|através de; até o fim|through|We walked through the park.|Andamos pelo parque.
+= Desert e dessert
+desert|deserto|desert/deserts|It's hot in the desert.|Faz calor no deserto.
+dessert|sobremesa|dessert/desserts|I want dessert.|Quero sobremesa.
+= Cloth e clothes
+cloth|pano, tecido|cloth/cloths|Use a wet cloth.|Use um pano molhado.
+clothes|roupas|clothes|I need new clothes.|Preciso de roupas novas.
+= Accept e except
+accept|aceitar|accept/accepts/accepted/accepting|They accept cards.|Eles aceitam cartão.
+except|exceto, menos|except|Everyone came except him.|Todos vieram, menos ele.
+= Weather e whether
+weather|tempo, clima|weather|The weather is nice.|O tempo está bom.
+whether|se (uma coisa ou outra)|whether|I don't know whether he's coming.|Não sei se ele vem.
 #mesma|Mesma tradução, uso diferente
 = Say e tell
 say|dizer algo|say/says/said/saying|She said she was tired.|Ela disse que estava cansada.
@@ -141,6 +177,24 @@ yet|ainda (negativa); já (pergunta)|yet|I haven't eaten yet.|Ainda não comi.
 = Meet e know
 meet|conhecer pela primeira vez; encontrar|meet/meets/met/meeting|I met her last year.|Conheci ela no ano passado.
 know|já conhecer; saber|know/knows/knew/known|I know her well.|Conheço ela bem.
+= Wear e dress
+wear|usar, estar com a roupa|wear/wears/wore/worn/wearing|She's wearing a red hat.|Ela está usando um chapéu vermelho.
+get dressed|se vestir|get/gets/got/getting dressed|I got dressed fast.|Eu me vesti rápido.
+= Remember e remind
+remember|lembrar por conta própria|remember/remembers/remembered|I remember her name.|Lembro o nome dela.
+remind|lembrar alguém de algo|remind/reminds/reminded/reminding|Remind me to call him.|Me lembre de ligar para ele.
+= Teach e learn
+teach|ensinar|teach/teaches/taught/teaching|She teaches math.|Ela ensina matemática.
+learn|aprender|learn/learns/learned/learning/learnt|I'm learning English.|Estou aprendendo inglês.
+= Win e earn
+win|ganhar jogo ou prêmio|win/wins/won/winning|We won the game.|Ganhamos o jogo.
+earn|ganhar dinheiro com trabalho|earn/earns/earned/earning|She earns good money.|Ela ganha bem.
+= House e home
+house|a casa, o prédio|house/houses|They bought a big house.|Compraram uma casa grande.
+home|o lar, onde você mora|home|I'm going home.|Estou indo para casa.
+= Small e little
+small|pequeno, no tamanho|small/smaller/smallest|The room is small.|O quarto é pequeno.
+little|pequeno, com carinho|little dog/boy/girl/brother/sister/house/thing/baby/kid/one|They have a cute little dog.|Eles têm um cachorrinho fofo.
 #falsos|Parecem português, mas enganam
 = Actually e currently
 actually|na verdade (não é "atualmente")|actually|Actually, I don't like it.|Na verdade, eu não gosto.
@@ -168,4 +222,22 @@ lunch|almoço (não é "lanche")|lunch|Let's have lunch.|Vamos almoçar.
 snack|lanche|snack/snacks|I need a snack.|Preciso de um lanche.
 = Sensitive e sensible
 sensitive|sensível|sensitive|I have sensitive skin.|Tenho pele sensível.
-sensible|sensato (não é "sensível")|sensible|That's a sensible idea.|É uma ideia sensata.`;
+sensible|sensato (não é "sensível")|sensible|That's a sensible idea.|É uma ideia sensata.
+= College e high school
+college|faculdade (não é "colégio")|college/colleges|She's in college.|Ela está na faculdade.
+high school|ensino médio, colégio|high school|We met in high school.|Nos conhecemos no colégio.
+= Exit e success
+exit|saída (não é "êxito")|exit/exits|Where is the exit?|Onde fica a saída?
+success|êxito, sucesso|success|The party was a success.|A festa foi um sucesso.
+= Costume e habit
+costume|fantasia (não é "costume")|costume/costumes|I love your costume.|Adorei a sua fantasia.
+habit|costume, hábito|habit/habits|It's a bad habit.|É um mau hábito.
+= Novel e soap opera
+novel|romance, livro (não é "novela")|novel/novels|He wrote a novel.|Ele escreveu um romance.
+soap opera|novela|soap opera/operas|My mom watches soap operas.|Minha mãe assiste novelas.
+= Support e stand
+support|apoiar (não é "suportar")|support/supports/supported/supporting|My family supports me.|Minha família me apoia.
+can't stand|não suportar|can/could not stand|I can't stand this noise.|Não suporto esse barulho.
+= Eventually e maybe
+eventually|no fim, com o tempo (não é "eventualmente")|eventually|He eventually called me.|Ele acabou me ligando.
+maybe, occasionally|talvez, de vez em quando|maybe/perhaps/occasionally|Maybe he'll call me.|Talvez ele me ligue.`;

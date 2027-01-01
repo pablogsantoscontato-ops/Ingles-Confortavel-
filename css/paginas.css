@@ -193,3 +193,8 @@
 .card .busca-chips { margin-top: 12px; } .ver-todas { margin-top: 10px; }
 @media (min-width: 700px) { .partes.largas:not(.sem-link) li > a { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 52px 150px 20px; } }
 .card > .busca-chips { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; } .busca-chips .chip { flex: none; }
+.acoes-linha { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.palavras a.tem-familia { color: var(--verde); border-color: currentColor; }
+.busca .selecoes { margin: 0 0 12px; }
+.selecoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); } .sf-texto .palavras { padding: 0; margin: 0 0 8px; } .card .segmentos + .segmentos { margin-top: 10px; }
+#familias .busca-chips { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }

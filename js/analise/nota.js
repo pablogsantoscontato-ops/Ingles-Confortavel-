@@ -16,10 +16,10 @@ export function pontuar(r, { ESTRUTURAS, PHRASAL, EXPRESSOES, ALVO_CARTAS }) {
   let pg = 0, tg = 0, presentes = 0, firmes = 0;
   ESTRUTURAS.forEach((e, i) => { const n = r.gramatica[i].n, alvo = ALVO_CARTAS[e.peso]; tg += e.peso; pg += e.peso * Math.min(1, n / alvo); if (n) presentes++; if (n >= alvo) firmes++; });
   const gramatica = pct(pg / tg);
-  // essenciais valem o dobro
-  let pp = 0, tp = 0; PHRASAL.forEach((p, i) => { const w = p.nivel === 1 ? 2 : 1; tp += w; if (r.phrasal[i].n) pp += w; });
+  // essenciais valem o dobro, e os menos comuns valem menos da metade
+  let pp = 0, tp = 0; PHRASAL.forEach((p, i) => { const w = { 1: 2, 2: 1, 3: 0.4 }[p.nivel]; tp += w; if (r.phrasal[i].n) pp += w; });
   const phrasal = pct(pp / tp);
-  const expressoes = pct(r.expressoes.filter((e) => e.n).length / EXPRESSOES.length);
+  const expressoes = pct(EXPRESSOES.reduce((s, e, i) => s + (r.expressoes[i].n ? 1 / e.nivel : 0), 0) / EXPRESSOES.reduce((s, e) => s + 1 / e.nivel, 0)); // as extras valem metade;
   const partes = { vocabulario, gramatica, phrasal, expressoes };
   let total = Math.round(Object.entries(PESOS).reduce((s, [k, w]) => s + partes[k] * w, 0) / 100);
   // sem as palavras mais usadas nenhum deck é "ótimo", por melhor que seja o resto

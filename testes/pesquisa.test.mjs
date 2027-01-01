@@ -22,3 +22,15 @@ test('situações de conversa: itens existem e os números fecham', () => {
   const e = analisar(EXEMPLO).nota; assert.equal(e.momentos.length, 10); e.momentos.forEach((m) => assert.ok(m.pct >= 0 && m.pct <= 100 && (m.pct === 100) === (m.pct === 100 && !m.faltam.length))); assert.equal(e.prontos, e.momentos.filter((m) => m.pct >= 70).length);
   const tudo = analisar(Array.from({ length: 8 }, (_, k) => [...ESTRUTURAS.map((s) => [s.ex, s.pt]), ...PHRASAL.map((p) => [p.ex, p.pt]), ...EXPRESSOES.map((x) => [x.en.replace('...', ' day'), x.pt])].map(([a, b]) => `${a} Number ${k}.\t${b}`).join('\n')).join('\n')).nota; assert.ok(tudo.prontos === 10, JSON.stringify(tudo.momentos));
 });
+import { parentes } from '../js/analise/raizes.js'; import { PALAVRAS, familiaDe } from '../js/analise/texto.js';
+test('palavras da mesma raiz: junta as certas e não junta as que só se parecem', () => {
+  const l = (w) => parentes(familiaDe(w)).map((k) => PALAVRAS[k].w);
+  for (const [a, b] of [['happy', 'unhappy'], ['happy', 'happiness'], ['help', 'helpful'], ['strong', 'strength'], ['teach', 'teacher'], ['decide', 'decision'], ['die', 'death'], ['possible', 'impossible'], ['important', 'importance']]) assert.ok(l(a).includes(b) && l(b).includes(a), `${a}: ${l(a)}`);
+  for (const [a, b] of [['hard', 'hardly'], ['not', 'notion'], ['corn', 'corner'], ['sum', 'summer'], ['police', 'policy'], ['grave', 'gravity'], ['miss', 'dismiss'], ['final', 'finance'], ['port', 'portable'], ['char', 'charity'], ['numb', 'number'], ['bud', 'buddy']]) assert.ok(!l(a).includes(b), `${a}: ${l(a)}`);
+});
+test('modos de busca: família, palavra exata e mesma raiz; faixa de uso e phrasal verbs por verbo', () => {
+  const r2 = analisar(['He is happy\tEle é feliz', 'She is unhappy\tEla é infeliz', 'I went home\tFui para casa', 'I go home\tVou para casa', 'The archaeologist is here\tO arqueólogo está aqui', 'I got up early\tAcordei cedo', 'We get along\tNós nos damos bem'].join('\n')), j = indexar(r2.todas), b = (t, f) => pesquisar(j, t, f).map((c) => c[0]);
+  assert.deepEqual(b('happy'), ['He is happy']); assert.deepEqual(b('happy', { modo: 'raiz' }), ['He is happy', 'She is unhappy']); assert.deepEqual(b('go', { modo: 'exata' }), ['I go home']); assert.deepEqual(b('', { faixa: 3 }), ['The archaeologist is here']);
+  assert.deepEqual(b('', { p: new Set(PHRASAL.flatMap((p, k) => (p.v === 'get' ? [k] : []))) }), ['I got up early', 'We get along']);
+});
+test('repertório mínimo', () => { assert.ok(PHRASAL.length >= 340 && EXPRESSOES.length >= 340 && ESTRUTURAS.length >= 76); });

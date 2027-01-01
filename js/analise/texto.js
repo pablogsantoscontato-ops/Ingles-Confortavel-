@@ -28,7 +28,7 @@ break broke broken|throw threw thrown|fly flew flown|grow grew grown|draw drew d
 sell sold sold|lie lay lain|lay laid laid|steal stole stolen|shoot shot shot|fight fought fought|bite bit bitten|blow blew blown|shake shook shaken|swear swore sworn|stick stuck stuck|strike struck struck
 dig dug dug|hang hung hung|lead led led|lend lent lent|light lit lit|burn burnt burnt|dream dreamt dreamt|learn learnt learnt|freeze froze frozen|tear tore torn|rise rose risen|ring rang rung|sink sank sunk
 deal dealt dealt|seek sought sought|sweep swept swept|bend bent bent|beat beat beaten|bleed bled bled|feed fed fed|forgive forgave forgiven|understand understood understood|cut cut cut|put put put|set set set
-shut shut shut|hit hit hit|hurt hurt hurt|cost cost cost|bet bet bet|quit quit quit|spread spread spread|show showed shown|prove proved proven|overcome overcame overcome`.replace(/\n/g, '|').split('|').map((l) => l.trim().split(' '));
+shut shut shut|hit hit hit|hurt hurt hurt|cost cost cost|bet bet bet|quit quit quit|spread spread spread|show showed shown|prove proved proven|wind wound wound|overcome overcame overcome`.replace(/\n/g, '|').split('|').map((l) => l.trim().split(' '));
 const PASSADO = new Map(), PARTICIPIO = new Map();
 IRREG.forEach(([b, p, n]) => { EH_VERBO.add(b); p.split(',').forEach((x) => PASSADO.set(x, b)); n.split(',').forEach((x) => PARTICIPIO.set(x, b)); });
 `work love like help need want drink dream call play talk walk look turn try use live ask stop start stay watch wait move change open close check care worry plan visit study cook clean travel answer
@@ -62,6 +62,8 @@ function marcas(w) {
 /** Verbo na forma básica, para achar phrasal verbs ("ran" → "run", "left" → "leave"). */
 export function verboBase(w) {
   const b = PASSADO.get(w) || PARTICIPIO.get(w); if (b) return b;
+  // "saving" e "acting" têm entrada própria na lista, mas também são formas de save e act
+  const g = w.length > 5 && !NAO_ING.has(w) && /^(.+)ing$/.exec(w); if (g) for (const x of [g[1], `${g[1]}e`, /(.)\1$/.test(g[1]) ? g[1].slice(0, -1) : '']) if (EH_VERBO.has(x)) return x;
   const i = FAMILIA.get(w); if (i !== undefined) return PALAVRAS[i].w;
   return w;
 }

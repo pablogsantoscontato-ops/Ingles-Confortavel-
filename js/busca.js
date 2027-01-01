@@ -53,12 +53,20 @@ export function criarBusca(raiz, op) {
         <button type="button" class="chip ativo" data-cat="" aria-pressed="true">Tudo</button>
         ${op.categorias.map((c) => `<button type="button" class="chip" data-cat="${c.id}" aria-pressed="false">${c.nome}</button>`).join('')}
       </div>
+      ${op.selecoes ? `<div class="selecoes">${op.selecoes.map((s) => `<label class="campo-sel"><span>${s.nome}</span><select data-sel="${s.id}"><option value="">${s.tudo || 'Todos'}</option>${s.opcoes.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
       <div class="busca-info"><span class="busca-contador" aria-live="polite"></span><button type="button" class="btn btn-fantasma btn-peq busca-limpar-tudo" hidden>Limpar filtros</button></div>
     </div>
     <div class="busca-resultados"></div>`;
   const input = $('.busca-input', raiz), res = $('.busca-resultados', raiz), cont = $('.busca-contador', raiz);
   const btnLimpar = $('.busca-limpar', raiz), btnTudo = $('.busca-limpar-tudo', raiz), atalho = $('.busca-atalho', raiz);
 
+  // filtros em lista: cada um diz quais itens passam
+  const sels = $$('[data-sel]', raiz);
+  if (op.selecoes) {
+    op.filtroExtra = () => { const on = sels.filter((s) => s.value).map((s) => [op.selecoes.find((x) => x.id === s.dataset.sel).testa, s.value]); return on.length ? (it) => on.every(([f, v]) => f(it, v)) : null; };
+    op.aoLimpar = () => sels.forEach((s) => { s.value = ''; });
+    sels.forEach((s) => s.addEventListener('change', () => { limite = porPagina; render(); }));
+  }
   function filtrar() {
     const termos = normalizar(termo).split(' ').filter((t) => t.length > 1);
     let lista = indice;
@@ -66,7 +74,8 @@ export function criarBusca(raiz, op) {
     const extra = op.filtroExtra && op.filtroExtra();
     if (extra) lista = lista.filter((x) => extra(x.it));
     if (termos.length) lista = lista.filter((x) => termos.every((t) => x.norm.includes(t)));
-    return { lista: lista.map((x) => x.it), termos };
+    lista = lista.map((x) => x.it); if (op.ordenar && termos.length) lista = op.ordenar(lista, termos);
+    return { lista, termos };
   }
 
   function render() {

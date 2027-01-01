@@ -68,7 +68,7 @@ export function cartoesSugeridos(r, { PHRASAL }) {
   const falta = new Set(r.vocab.faltam), falado = new Set(fonte(r, 'falado').faltam.map(familiaDe)), vistas = new Set(), banco = [];
   const por = (en, pt, extra, pontos) => { if (vistas.has(en)) return; vistas.add(en); banco.push({ en, pt, extra, pontos, fam: familias(en) }); };
   ESTRUTURAS.forEach((e, i) => { if (!r.gramatica[i].n) por(e.ex, e.pt, e.nome, e.peso * 60); });
-  PHRASAL.forEach((e, i) => { if (!r.phrasal[i].n) por(e.ex, e.pt, e.nome, e.nivel === 1 ? 110 : 45); });
+  PHRASAL.forEach((e, i) => { if (!r.phrasal[i].n) por(e.ex, e.pt, e.nome, { 1: 110, 2: 45, 3: 20 }[e.nivel]); });
   TEMAS.forEach((t) => t.frases.forEach(([en, pt]) => por(en, pt, '', 0)));
   // as mais usadas valem mais, sem deixar uma única palavra decidir tudo
   const valor = (k) => (falta.has(k) ? 30 + 120 * (1 - k / 3000) ** 2 + (falado.has(k) ? 60 : 0) : 0);

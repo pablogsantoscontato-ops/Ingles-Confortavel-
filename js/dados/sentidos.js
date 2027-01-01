@@ -160,4 +160,73 @@ anel|anel,alianca|That's a nice ring.|Que anel bonito.
 tocar|toc|The phone is ringing.|O telefone está tocando.
 #mind|mind minds minded
 mente, ideia|mente,ideia,cabeca|I changed my mind.|Mudei de ideia.
-se importar|import,incomod|Do you mind if I sit here?|Você se importa se eu sentar aqui?`;
+se importar|import,incomod|Do you mind if I sit here?|Você se importa se eu sentar aqui?
+#way|way ways
+caminho|caminh|I know the way.|Eu sei o caminho.
+jeito, maneira|jeito,maneir,forma,modo|I like the way you talk.|Gosto do jeito que você fala.
+muito mais|muito,bem.|This is way better.|Isso é muito melhor.
+#point|point points
+ponto|ponto|We need one more point.|Precisamos de mais um ponto.
+sentido, propósito|adiant,sentido,motivo,de que|What's the point of this?|De que adianta isso?
+#deal|deal deals dealt dealing
+acordo|acordo,negocio,combinad,fechad|It's a deal.|Negócio fechado.
+lidar (deal with)|lid,cuid,resolv|I can deal with it.|Eu consigo lidar com isso.
+#call|call calls called calling
+ligar|lig,telefon|Call me later.|Me liga mais tarde.
+chamar|cham|They call him Joe.|Eles o chamam de Joe.
+#stand|stand stands stood standing
+ficar em pé|em pe,de pe,levant|We stood for an hour.|Ficamos em pé por uma hora.
+suportar|suport,aguent|I can't stand him.|Não suporto ele.
+#hit|hit hits hitting
+bater|bat|The car hit a tree.|O carro bateu em uma árvore.
+sucesso|sucess|The song was a hit.|A música foi um sucesso.
+#pick|pick picks picked picking
+escolher|escolh|Pick a card.|Escolha uma carta.
+pegar, buscar (pick up)|peg,busc|I'll pick you up at six.|Vou te buscar às seis.
+#sound|sound sounds sounded
+som|som,barulh|I heard a strange sound.|Ouvi um som estranho.
+parecer|parec|That sounds good.|Parece bom.
+#fair|fair
+justo|just|That's not fair.|Isso não é justo.
+feira, parque|feira,parque|We went to the fair.|Fomos à feira.
+#cut|cut cuts cutting
+cortar|cort|I cut my finger.|Cortei o dedo.
+parar (cut it out)|par|Cut it out!|Para com isso!
+#drop|drop drops dropped dropping
+deixar cair, cair|ca,derrub|I dropped my phone.|Deixei meu celular cair.
+deixar em um lugar|deix|Drop me off here.|Me deixe aqui.
+gota|gota|Not a drop of water.|Nem uma gota de água.
+#rest|rest rests rested resting
+descansar|descans|You need to rest.|Você precisa descansar.
+resto|resto|Keep the rest.|Fique com o resto.
+#suit|suit suits suited
+terno|terno|He wore a black suit.|Ele usou um terno preto.
+combinar, servir|combin,serv,cai|That color suits you.|Essa cor combina com você.
+#train|train trains trained training
+trem|trem,trens|The train is late.|O trem está atrasado.
+treinar|trein|I train every day.|Treino todo dia.
+#room|room rooms
+quarto, sala|quarto,sala,comodo|My room is messy.|Meu quarto está bagunçado.
+espaço|espaco,lugar|Is there room for me?|Tem espaço para mim?
+#own|own owns owned
+próprio|propri|I have my own car.|Tenho meu próprio carro.
+ser dono|dono,dona,possu|He owns two stores.|Ele é dono de duas lojas.
+#present|present presents presented
+presente, lembrança|presente|I got you a present.|Comprei um presente para você.
+apresentar|apresent|She presented her idea.|Ela apresentou a ideia dela.
+#trip|trip trips tripped
+viagem|viag|How was your trip?|Como foi a sua viagem?
+tropeçar|tropec|I tripped on the stairs.|Tropecei na escada.
+#notice|notice notices noticed
+perceber|perceb,not,repar|Did you notice that?|Você percebeu isso?
+aviso|aviso|Read the notice on the wall.|Leia o aviso na parede.
+#shot|shot shots
+tiro|tiro|I heard a shot.|Ouvi um tiro.
+tentativa|tent,chance|Give it a shot.|Dá uma tentada.
+injeção, vacina|injec,vacin|I got my flu shot.|Tomei a vacina da gripe.
+#clear|clear
+claro, óbvio|clar,obvi|Is that clear?|Está claro?
+limpo, livre|limp,livr|The sky is clear.|O céu está limpo.
+#trouble|trouble troubles
+problema, confusão|problem,confus,encrenc|He's in trouble.|Ele está com problemas.
+dificuldade|dificuld|I have trouble sleeping.|Tenho dificuldade para dormir.`;

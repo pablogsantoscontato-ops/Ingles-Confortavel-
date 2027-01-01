@@ -10,7 +10,10 @@ import { mapa, legenda, niveisDe } from '../mapa.js';
 import { ESTRUTURAS, GRUPOS } from '../dados/gramatica.js';
 import { SITUACOES } from '../dados/expressoes.js';
 import { PHRASAL, EXPRESSOES, ALVO_CARTAS, PARECIDAS, GRUPOS_PARECIDAS, SENTIDOS } from '../analise/motor.js';
-import { PALAVRAS, familiaDe, palavras } from '../analise/texto.js';
+import { PALAVRAS, familiaDe } from '../analise/texto.js';
+import { parentes } from '../analise/raizes.js';
+import { NGSL_FALADO, CEFR } from '../dados/fontes.js';
+import { TEMAS } from '../dados/temas.js';
 import { PESOS, NIVEIS } from '../analise/nota.js';
 import { PARTES, RESPOSTA, sinal, nivelDe, pctCob, explicarPerguntas, prioridades, cartoesSugeridos, pontosFortes, assuntos as lerAssuntos, LISTAS, fonte } from '../analise/veredito.js';
 
@@ -67,12 +70,12 @@ function vocabulario(el, r) {
   <section class="card entra"><div class="card-cab"><h2>Conferido com listas de pesquisadores</h2></div>
     <ul class="partes sem-link">${LISTAS.map(([id, t]) => { const f = fonte(r, id); return `<li><div><span class="parte-nome">${t}</span>${barra(f.pct, sinal(f.pct)[0])}<b>${num(f.tem)} de ${num(f.n)}</b></div></li>`; }).join('')}</ul>
     <p class="nota-rodape">O NGSL foi feito a partir do Cambridge English Corpus, um banco de inglês falado e escrito de verdade. Os níveis A1 a B2 vêm do CEFR-J, da Universidade de Estudos Estrangeiros de Tóquio. Eles mostram as palavras do deck, não o seu nível de inglês. <a href="#fontes">Ver as fontes</a>.</p></section>
-  <section class="card entra"><div class="card-cab"><h2>Procure uma palavra</h2></div>
-    <label class="sr" for="consulta">Palavra em inglês</label><input class="busca-input consulta" id="consulta" maxlength="40" placeholder="Digite uma palavra em inglês" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="consulta-res" class="consulta-res" role="status"></p></section>
   <section class="card entra"><div class="card-cab"><h2>Palavras que faltam, da mais usada para a menos usada</h2><button type="button" class="btn btn-sec btn-peq" id="copiar-pal">${icone('copiar')} Copiar lista</button></div>
     <div class="segmentos" role="group" aria-label="Faixa">${LOTES.map(([a, b, t], i) => `<button type="button" data-lote="${i}">${t} <small>${num(r.vocab.faltam.filter((k) => k >= a && k < b).length)}</small></button>`).join('')}</div>
     <div id="faltam"></div><p class="nota-rodape">O ponto azul marca as palavras que também estão na lista de inglês falado do NGSL: comece por elas. Toque em uma palavra para ver o significado no dicionário Cambridge.</p></section>
-  ${umaVez.length ? `<section class="card entra"><div class="card-cab"><h2>Aparecem em uma carta só (${num(umaVez.length)})</h2></div><p class="mini">Já estão no deck, mas você vê pouco. Mais uma frase com cada uma ajuda a fixar.</p><p class="lista-corrida" lang="en">${umaVez.slice(0, 120).map((k) => PALAVRAS[k].w).join(', ')}${umaVez.length > 120 ? '...' : ''}</p></section>` : ''}`;
+  ${umaVez.length ? `<section class="card entra"><div class="card-cab"><h2>Aparecem em uma carta só (${num(umaVez.length)})</h2></div><p class="mini">Já estão no deck, mas você vê pouco. Mais uma frase com cada uma ajuda a fixar.</p><p class="lista-corrida" lang="en">${umaVez.slice(0, 120).map((k) => PALAVRAS[k].w).join(', ')}${umaVez.length > 120 ? '...' : ''}</p></section>` : ''}
+  <section class="card entra"><div class="card-cab"><h2>Explore as famílias de palavras</h2></div><p class="mini">As 5.000 famílias mais usadas. Abra uma para ver as formas dela, as palavras da mesma raiz e as suas cartas.</p><div id="familias"></div></section>`;
+  familias($('#familias', el), r);
   let lote = Math.max(0, LOTES.findIndex(([a, b]) => r.vocab.faltam.some((k) => k >= a && k < b))), limite = 120;
   const doLote = () => r.vocab.faltam.filter((k) => k >= LOTES[lote][0] && k < LOTES[lote][1]);
   const desenhar = () => {
@@ -83,13 +86,28 @@ function vocabulario(el, r) {
   };
   $$('[data-lote]', el).forEach((b) => b.addEventListener('click', () => { lote = +b.dataset.lote; limite = 120; desenhar(); }));
   $('#copiar-pal', el).addEventListener('click', () => { const l = doLote(); if (l.length) copiar(l.map((k) => PALAVRAS[k].w).join('\n'), `${plural(l.length, 'palavra copiada', 'palavras copiadas')}`); else aviso('Não falta nenhuma nesta faixa', 'info'); });
-  $('#consulta', el).addEventListener('input', (e) => {
-    const t = palavras(e.target.value).find((w) => /[a-z]/.test(w)), res = $('#consulta-res', el); if (!t) { res.textContent = ''; return; }
-    const k = familiaDe(t); if (k === undefined) { res.textContent = `"${t}" não está entre as 10 mil palavras da nossa lista.`; return; }
-    const w = PALAVRAS[k].w, fam = w === t ? `"${w}"` : `"${t}" é da família de "${w}", que`;
-    res.textContent = `${fam} é a ${num(k + 1)}ª mais usada. ${k < 3000 ? (usos.has(k) ? `Está em ${plural(usos.get(k), 'carta', 'cartas')}.` : 'Ainda não está no seu deck.') : 'Fica fora das 3.000 essenciais, então não é prioridade.'}`;
-  });
   desenhar();
+}
+
+/** Lista das famílias com filtros: o que falta, faixa, nível, tipo e assunto. */
+function familias(el, r) {
+  const u = r.vocab.uso, niveis = Object.entries(CEFR).map(([id, t]) => [id, new Set(t.split(' ').map(familiaDe))]), fala = new Set(NGSL_FALADO.split(' ').map(familiaDe)), temas = TEMAS.map((t) => new Set(t.palavras.map(familiaDe)));
+  const itens = u.map((n, k) => ({ id: `f${k}`, k, n, cat: !n ? 'falta' : n < 3 ? 'pouco' : 'ok' })), qtd = (c) => itens.filter((x) => x.cat === c).length;
+  const marcada = (k) => `<li><a lang="en"${u[k] ? ' class="tem-familia"' : ''} href="https://dictionary.cambridge.org/dictionary/english-portuguese/${encodeURIComponent(PALAVRAS[k].w)}" target="_blank" rel="noopener noreferrer">${esc(PALAVRAS[k].w)}${k >= u.length ? '' : `<span class="sr">${u[k] ? ' (está no deck)' : ' (falta)'}</span>`}</a></li>`;
+  criarBusca(el, { itens, porPagina: 12, placeholder: 'Pesquise uma palavra em inglês', textoDe: (x) => normalizar(`${PALAVRAS[x.k].w} ${PALAVRAS[x.k].formas.join(' ')}`),
+    ordenar: (l, t) => { const q = t.join(' '), pos = (x) => { const p = PALAVRAS[x.k]; return p.w === q ? 0 : p.formas.includes(q) ? 1 : p.w.startsWith(q) ? 2 : 3; }; return [...l].sort((a, b) => pos(a) - pos(b) || a.k - b.k); },
+    categorias: [['falta', 'Faltam'], ['pouco', 'Em 1 ou 2 cartas'], ['ok', 'Em 3 ou mais']].map(([id, t]) => ({ id, nome: `${t} (${num(qtd(id))})` })),
+    selecoes: [
+      { id: 'faixa', nome: 'Faixa de uso', tudo: 'Todas', opcoes: [[0, '1 a 1.000'], [1, '1.001 a 2.000'], [2, '2.001 a 3.000'], [3, '3.001 a 4.000'], [4, '4.001 a 5.000']], testa: (x, v) => Math.floor(x.k / 1000) === +v },
+      { id: 'nivel', nome: 'Nível', opcoes: niveis.map(([id]) => [id, id]), testa: (x, v) => niveis.find(([id]) => id === v)[1].has(x.k) },
+      { id: 'tipo', nome: 'Tipo', opcoes: [['verbo', 'Verbos'], ['outras', 'Outras palavras'], ['fala', 'Lista de inglês falado'], ['raiz', 'Com palavras da mesma raiz']], testa: (x, v) => (v === 'verbo' ? PALAVRAS[x.k].verbo : v === 'outras' ? !PALAVRAS[x.k].verbo : v === 'fala' ? fala.has(x.k) : parentes(x.k).length > 0) },
+      { id: 'tema', nome: 'Assunto', opcoes: TEMAS.map((t, i) => [i, esc(t.nome)]), testa: (x, v) => temas[+v].has(x.k) },
+    ],
+    renderItem: (x) => itemSanfona({ id: x.id, titulo: PALAVRAS[x.k].w, termos: [], rotuloCat: x.n ? plural(x.n, 'carta', 'cartas') : 'Falta', corCat: { falta: 'vermelho', pouco: 'amarelo', ok: 'verde' }[x.cat], corpo: (box) => {
+      const p = PALAVRAS[x.k], raiz = parentes(x.k).slice(0, 20);
+      box.innerHTML = `<p>${num(x.k + 1)}ª família mais usada.${p.formas.length ? ` Formas: <span lang="en">${esc([p.w, ...p.formas.slice(0, 12)].join(', '))}</span>.` : ''}</p>${raiz.length ? `<h4>Da mesma raiz</h4><ul class="palavras">${raiz.map(marcada).join('')}</ul><p class="mini">Em verde, as que já estão no seu deck.</p>` : ''}<div class="acoes-linha">${x.n ? `<button type="button" class="btn btn-sec btn-peq" data-ver="">Ver nas minhas cartas</button>` : ''}${raiz.length ? `<button type="button" class="btn btn-sec btn-peq" data-ver="raiz">Ver cartas da mesma raiz</button>` : ''}<a class="btn btn-fantasma btn-peq" href="https://dictionary.cambridge.org/dictionary/english-portuguese/${encodeURIComponent(p.w)}" target="_blank" rel="noopener noreferrer">Significado</a></div>`;
+      $$('[data-ver]', box).forEach((b) => b.addEventListener('click', () => abrirCartas({ q: p.w, lado: 'en', modo: b.dataset.ver })));
+    } }) });
 }
 
 /* ---------- Gramática, phrasal verbs e expressões: a mesma lista com filtros ---------- */
@@ -110,32 +128,36 @@ function exemplos(caixa, achados, sug, filtro) {
   }
 }
 const ESTADOS = { falta: ['vermelho', 'Falta'], pouco: ['amarelo', 'Pouco'], ok: ['verde', 'Bem coberto'] };
-function lista(el, itens, { categorias, placeholder }) {
+function lista(el, itens, { categorias, placeholder, selecoes }) {
   const ordem = itens.map((x, i) => [x, i]).sort((a, b) => a[0].ordem - b[0].ordem || a[1] - b[1]).map(([x]) => x);
-  criarBusca(el, { itens: ordem, categorias, porPagina: 20, placeholder, textoDe: (x) => normalizar(x.busca),
+  criarBusca(el, { itens: ordem, categorias, selecoes, porPagina: 20, placeholder, textoDe: (x) => normalizar(x.busca),
     renderItem: (x) => itemSanfona({ id: x.id, titulo: x.titulo, termos: [], rotuloCat: x.n ? plural(x.n, 'carta', 'cartas') : 'Falta', corCat: ESTADOS[x.cat][0], corpo: (box) => { const p = document.createElement('p'); p.textContent = x.uso; box.appendChild(p); exemplos(box, x.achados, x.sug, x.filtro); } }) });
 }
 const cabLista = (titulo, grande, texto) => `<section class="card cab-lista entra"><p class="grande-num"><b>${grande}</b></p><div><h2>${titulo}</h2><p class="mini">${texto}</p></div></section><div id="lista"></div>`;
 
 function gramatica(el, r) {
   const g = Object.fromEntries(GRUPOS);
-  const itens = ESTRUTURAS.map((e, i) => { const a = r.gramatica[i], cat = !a.n ? 'falta' : a.n < ALVO_CARTAS[e.peso] ? 'pouco' : 'ok'; return { id: e.id, filtro: { g: i }, titulo: e.nome, uso: `${e.uso} ${e.peso === 3 ? 'Essencial em conversa.' : e.peso === 2 ? 'Importante em conversa.' : 'Bom para ir além.'}`, n: a.n, achados: a, sug: [e.ex, e.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat] * 10 - e.peso, grupo: e.grupo, busca: `${e.nome} ${e.uso} ${g[e.grupo]} ${e.ex}` }; });
+  const itens = ESTRUTURAS.map((e, i) => { const a = r.gramatica[i], cat = !a.n ? 'falta' : a.n < ALVO_CARTAS[e.peso] ? 'pouco' : 'ok'; return { id: e.id, filtro: { g: i }, titulo: e.nome, uso: `${e.uso} ${e.peso === 3 ? 'Essencial em conversa.' : e.peso === 2 ? 'Importante em conversa.' : 'Bom para ir além.'}`, n: a.n, achados: a, sug: [e.ex, e.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat] * 10 - e.peso, peso: e.peso, grupo: e.grupo, busca: `${e.nome} ${e.uso} ${g[e.grupo]} ${e.ex}` }; });
   el.innerHTML = cabLista('das estruturas mais usadas em conversa aparecem no seu deck', `${r.nota.presentes} de ${ESTRUTURAS.length}`, `${plural(r.nota.firmes, 'está bem coberta', 'estão bem cobertas')}, com cartas suficientes para praticar. O site reconhece as estruturas por padrões de palavras, então uma ou outra frase pode ser contada a mais ou a menos.`)
     .replace('<div id="lista">', `<section class="card entra"><div class="card-cab"><h2>Por assunto</h2></div><ul class="partes sem-link">${GRUPOS.map(([id, nome]) => { const l = itens.filter((x) => x.grupo === id), v = (l.reduce((s, x) => s + { falta: 0, pouco: 0.5, ok: 1 }[x.cat], 0) / l.length) * 100; return `<li><div><span class="parte-nome">${nome}</span>${barra(v, sinal(v)[0])}<b>${l.filter((x) => x.n).length} de ${l.length}</b></div></li>`; }).join('')}</ul></section><div id="lista">`);
-  lista($('#lista', el), itens, { placeholder: 'Pesquise uma estrutura (ex.: condicional)', categorias: [['falta', 'Faltam'], ['pouco', 'Poucas cartas'], ['ok', 'Bem cobertas']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
+  lista($('#lista', el), itens, { placeholder: 'Pesquise uma estrutura (ex.: condicional)', selecoes: [{ id: 'grupo', nome: 'Grupo', opcoes: GRUPOS, testa: (x, v) => x.grupo === v }, { id: 'peso', nome: 'Importância', tudo: 'Todas', opcoes: [[3, 'Essenciais'], [2, 'Importantes'], [1, 'Para ir além']], testa: (x, v) => x.peso === +v }], categorias: [['falta', 'Faltam'], ['pouco', 'Poucas cartas'], ['ok', 'Bem cobertas']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
 }
+/** Opções de filtro com a quantidade de itens, em ordem alfabética; só as que têm dois ou mais. */
+const contados = (l) => { const m = new Map(); l.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return [...m].filter(([, n]) => n > 1).sort((a, b) => a[0].localeCompare(b[0])).map(([x, n]) => [x, `${x} (${n})`]); };
 function phrasal(el, r) {
-  const itens = PHRASAL.map((p, i) => { const a = r.phrasal[i], cat = a.n ? 'ok' : p.nivel === 1 ? 'falta' : 'pouco'; return { id: `p${i}`, filtro: { p: i }, titulo: p.nome, uso: `${p.sig.charAt(0).toUpperCase()}${p.sig.slice(1)}. ${p.sep ? 'O objeto pode ficar no meio.' : ''}`, n: a.n, achados: a, sug: [p.ex, p.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat], busca: `${p.nome} ${p.sig} ${p.ex}` }; });
+  const itens = PHRASAL.map((p, i) => { const a = r.phrasal[i], cat = a.n ? 'ok' : p.nivel === 1 ? 'falta' : 'pouco'; return { id: `p${i}`, filtro: { p: i }, v: p.v, part: p.p, sep: p.sep, nivel: p.nivel, titulo: p.nome, uso: `${p.sig.charAt(0).toUpperCase()}${p.sig.slice(1)}. ${p.sep ? 'O objeto pode ficar no meio.' : ''}`, n: a.n, achados: a, sug: [p.ex, p.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat] * 4 + p.nivel, busca: `${p.nome} ${p.sig} ${p.ex}` }; });
   const tem = itens.filter((x) => x.n).length;
   el.innerHTML = cabLista('dos phrasal verbs mais úteis em conversa estão no seu deck', `${tem} de ${PHRASAL.length}`, `Dos essenciais, você tem ${r.nota.essenciaisPhr}%. Um phrasal verb pode ter mais de um sentido: o site confere se ele aparece, não qual sentido a carta ensina.`);
-  lista($('#lista', el), itens, { placeholder: 'Pesquise em inglês ou português (ex.: desistir)', categorias: [['falta', 'Essenciais que faltam'], ['pouco', 'Outros que faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
+  lista($('#lista', el), itens, { placeholder: 'Pesquise em inglês ou português (ex.: desistir)', selecoes: [
+    { id: 'v', nome: 'Verbo', opcoes: contados(PHRASAL.map((p) => p.v)), testa: (x, v) => x.v === v }, { id: 'part', nome: 'Partícula', tudo: 'Todas', opcoes: contados(PHRASAL.flatMap((p) => p.p)), testa: (x, v) => x.part.includes(v) },
+    { id: 'nivel', nome: 'Importância', tudo: 'Todas', opcoes: [[1, 'Essenciais'], [2, 'Muito usados'], [3, 'Para ir além']], testa: (x, v) => x.nivel === +v }, { id: 'sep', nome: 'Objeto', opcoes: [['s', 'Pode ficar no meio'], ['n', 'Fica sempre depois']], testa: (x, v) => x.sep === (v === 's') }], categorias: [['falta', 'Essenciais que faltam'], ['pouco', 'Outros que faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
 }
 function expressoes(el, r) {
   const s = Object.fromEntries(SITUACOES);
-  const itens = EXPRESSOES.map((e, i) => { const a = r.expressoes[i]; return { id: `e${i}`, filtro: { x: i }, titulo: e.en, uso: `${e.pt}${e.variacoes.length > 1 ? ` Também vale: ${e.nome.slice(1, 4).join('; ')}.` : ''}`, n: a.n, achados: a, cat: a.n ? 'ok' : 'falta', ordem: a.n ? 1 : 0, sit: e.sit, busca: `${e.nome.join(' ')} ${e.pt} ${s[e.sit]}` }; });
+  const itens = EXPRESSOES.map((e, i) => { const a = r.expressoes[i]; return { id: `e${i}`, filtro: { x: i }, nivel: e.nivel, titulo: e.en, uso: `${e.pt}${e.variacoes.length > 1 ? ` Também vale: ${e.nome.slice(1, 4).join('; ')}.` : ''}`, n: a.n, achados: a, cat: a.n ? 'ok' : 'falta', ordem: (a.n ? 2 : 0) + e.nivel, sit: e.sit, busca: `${e.nome.join(' ')} ${e.pt} ${s[e.sit]}` }; });
   el.innerHTML = cabLista('expressões e combinações comuns aparecem no seu deck', `${itens.filter((x) => x.n).length} de ${itens.length}`, 'São frases prontas e palavras que costumam andar juntas, como "make a decision". O site acha também com outras palavras no meio, em outro tempo ou com outra pessoa: "Do you need any help?" conta como "Do you need help".')
     .replace('<div id="lista">', `<section class="card entra"><div class="card-cab"><h2>Por situação</h2></div><ul class="partes sem-link">${SITUACOES.map(([id, nome]) => { const l = itens.filter((x) => x.sit === id), t = l.filter((x) => x.n).length, v = (t / l.length) * 100; return `<li><div><span class="parte-nome">${nome}</span>${barra(v, sinal(v)[0])}<b>${t} de ${l.length}</b></div></li>`; }).join('')}</ul></section><div id="lista">`);
-  lista($('#lista', el), itens, { placeholder: 'Pesquise uma expressão', categorias: [['falta', 'Faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
+  lista($('#lista', el), itens, { placeholder: 'Pesquise uma expressão', selecoes: [{ id: 'sit', nome: 'Situação', tudo: 'Todas', opcoes: SITUACOES, testa: (x, v) => x.sit === v }, { id: 'nivel', nome: 'Importância', tudo: 'Todas', opcoes: [[1, 'Mais usadas'], [2, 'Para ir além']], testa: (x, v) => x.nivel === +v }], categorias: [['falta', 'Faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
 }
 
 /* ---------- Assuntos do dia a dia ---------- */

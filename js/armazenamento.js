@@ -10,7 +10,7 @@ export const prefs = () => atuais;
 export function salvarPrefs(p) { atuais = { ...atuais, ...p }; gravar('prefs', atuais); if (p.guardar === false) { tirar('resultado'); tirarCartas(); } if (p.guardar === true && res && !res.exemplo) { gravar('resultado', res); if (cartas) banco('readwrite', (s) => s.put(cartas, 'cartas')); } window.dispatchEvent(new Event('prefs')); }
 
 let res = atuais.guardar ? ler('resultado') : null;
-if (res && (res.versao !== 5 || !res.nota || !res.vocab)) res = null;
+if (res && (res.versao !== 6 || !res.nota || !res.vocab)) res = null;
 export const resultado = () => res;
 export function salvarResultado({ todas, ...r }) { res = r; cartas = todas ? { de: r.quando, l: todas } : null; if (r.exemplo) return; if (atuais.guardar) { gravar('resultado', r); banco('readwrite', (s) => s.put(cartas, 'cartas')); } }
 export function apagarResultado() { res = null; cartas = null; tirar('resultado'); tirarCartas(); }

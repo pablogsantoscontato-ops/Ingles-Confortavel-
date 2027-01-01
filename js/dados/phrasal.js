@@ -213,4 +213,136 @@ hand|over|s|2|entregar|He handed over the keys.|Ele entregou as chaves.
 pass|on|s|2|passar adiante|I'll pass on the message.|Vou passar o recado.
 sort|out|s|2|resolver; organizar|We need to sort this out.|Precisamos resolver isso.
 close|down|s|2|fechar de vez|The store closed down last year.|A loja fechou de vez no ano passado.
-sum|up|s|2|resumir|To sum up, it was a good year.|Resumindo, foi um bom ano.`;
+sum|up|s|2|resumir|To sum up, it was a good year.|Resumindo, foi um bom ano.
+go|for||3|escolher, tentar; custar|I'll go for the chicken.|Vou querer o frango.
+go|after||3|ir atrás de, perseguir|Go after your dreams.|Vá atrás dos seus sonhos.
+go|along with||3|concordar com, ir na onda|I'll go along with your plan.|Vou concordar com o seu plano.
+go|without||3|ficar sem|I can't go without coffee.|Não consigo ficar sem café.
+go|against||3|ir contra|That goes against the rules.|Isso vai contra as regras.
+go|under||3|falir|The store went under last year.|A loja faliu no ano passado.
+get|across|s|3|conseguir explicar|I tried to get my point across.|Tentei explicar o meu ponto.
+get|ahead||3|progredir, sair na frente|She works hard to get ahead.|Ela trabalha muito para progredir.
+get|around to||3|achar tempo para|I never got around to calling him.|Nunca achei tempo para ligar para ele.
+get|behind||3|ficar atrasado|I got behind on my bills.|Atrasei as minhas contas.
+get|over with|s|3|acabar logo com algo chato|Let's get this over with.|Vamos acabar logo com isso.
+get|to||2|chegar a; mexer com|How do I get to the airport?|Como eu chego ao aeroporto?
+give|off||3|soltar cheiro, luz ou calor|The trash gives off a bad smell.|O lixo solta um cheiro ruim.
+give|out|s|3|distribuir|They gave out free samples.|Eles distribuíram amostras grátis.
+take|in|s|3|absorver, entender; acolher|It's a lot to take in.|É muita coisa para absorver.
+put|out|s|3|apagar fogo ou cigarro|They put out the fire.|Eles apagaram o fogo.
+put|through|s|3|transferir ligação; fazer passar por|Can you put me through to Anna?|Pode me transferir para a Anna?
+put|up|s|3|pendurar, montar; hospedar|We put up the tent.|Nós montamos a barraca.
+put|aside|s|3|guardar, deixar de lado|I put some money aside.|Guardei um dinheiro.
+put|in|s|3|colocar; dedicar tempo ou esforço|She put in a lot of work.|Ela dedicou muito trabalho.
+turn|in|s|3|entregar; ir dormir|I turned in my homework.|Entreguei minha lição.
+turn|away|s|3|mandar embora; virar o rosto|They turned us away at the door.|Nos mandaram embora na porta.
+come|apart||3|desmontar, soltar|My shoe is coming apart.|Meu sapato está se desfazendo.
+come|off||3|soltar, sair; parecer|The button came off.|O botão soltou.
+come|down with||3|ficar doente de|I'm coming down with a cold.|Estou pegando um resfriado.
+come|between||3|se meter entre, separar|Don't let money come between you.|Não deixe o dinheiro separar vocês.
+come|around||3|mudar de ideia; passar aqui|He'll come around soon.|Ele logo muda de ideia.
+come|forward||3|se apresentar com informação|A witness came forward.|Uma testemunha se apresentou.
+look|over|s|3|dar uma olhada, revisar|Can you look over my essay?|Pode revisar o meu texto?
+look|through||3|olhar página por página; revirar|I looked through the photos.|Olhei as fotos.
+look|away||3|desviar o olhar|She looked away.|Ela desviou o olhar.
+look|down||3|olhar para baixo|Don't look down.|Não olhe para baixo.
+make|into|s|3|transformar em|They made the book into a movie.|Transformaram o livro em filme.
+make|it||1|conseguir; chegar a tempo|I can't make it tonight.|Não vou conseguir ir hoje à noite.
+make|do with||3|se virar com o que tem|We'll make do with this.|A gente se vira com isso.
+keep|out|s|3|manter fora, não entrar|Keep the dog out of the kitchen.|Mantenha o cachorro fora da cozinha.
+keep|away||3|ficar longe|Keep away from the fire.|Fique longe do fogo.
+keep|from||3|impedir, evitar|I couldn't keep from laughing.|Não consegui evitar de rir.
+keep|to||3|seguir, não sair de|Keep to the right.|Mantenha a direita.
+run|for||3|se candidatar a|She is running for president.|Ela está concorrendo à presidência.
+run|through||3|repassar rápido|Let's run through the list.|Vamos repassar a lista.
+run|by|s|3|contar para ter opinião|Let me run this by you.|Deixa eu te contar isso e ver o que acha.
+run|off||3|fugir, sair correndo|He ran off with the money.|Ele fugiu com o dinheiro.
+run|across||3|encontrar por acaso|I ran across an old photo.|Encontrei uma foto antiga por acaso.
+break|off|s|3|romper, terminar|They broke off the engagement.|Eles terminaram o noivado.
+break|in||2|arrombar; interromper|Someone broke in last night.|Alguém arrombou a casa ontem à noite.
+break|through||3|romper uma barreira|The sun broke through the clouds.|O sol atravessou as nuvens.
+bring|down|s|3|derrubar; deixar triste|Don't let it bring you down.|Não deixe isso te derrubar.
+bring|out|s|3|destacar, revelar|You bring out the best in me.|Você revela o melhor em mim.
+bring|about|s|3|causar|The internet brought about big changes.|A internet causou grandes mudanças.
+call|for||3|pedir, exigir|This calls for a party.|Isso pede uma festa.
+call|in|s|3|ligar para avisar; chamar|He called in sick.|Ele ligou avisando que estava doente.
+call|out|s|3|gritar; apontar um erro|She called out my name.|Ela gritou o meu nome.
+call|on||3|pedir a alguém; visitar|The teacher called on me.|O professor me chamou para responder.
+check|on||2|ver se está bem|I'll check on the kids.|Vou ver se as crianças estão bem.
+check|up on||3|conferir o que alguém anda fazendo|Stop checking up on me.|Pare de me vigiar.
+check|over|s|3|conferir com cuidado|Check over your answers.|Confira suas respostas.
+catch|on||3|entender; virar moda|He catches on fast.|Ele entende rápido.
+catch|up on||2|pôr em dia|I need to catch up on sleep.|Preciso pôr o sono em dia.
+cut|back on||3|reduzir|I'm cutting back on sugar.|Estou reduzindo o açúcar.
+cut|out|s|3|cortar, parar com|Cut it out!|Para com isso!
+cut|in||3|interromper, furar fila|Don't cut in line.|Não fure a fila.
+cut|up|s|3|cortar em pedaços|Cut up the onions.|Corte as cebolas em pedaços.
+drop|out||3|largar os estudos|He dropped out of college.|Ele largou a faculdade.
+fall|behind||3|ficar para trás|I'm falling behind at work.|Estou ficando para trás no trabalho.
+fall|down||2|cair|The little boy fell down.|O menininho caiu.
+fall|out||3|brigar e se afastar; cair|They fell out over money.|Eles brigaram por dinheiro.
+fall|through||3|não dar certo, furar|Our plans fell through.|Nossos planos não deram certo.
+fall|off||3|cair de|He fell off his bike.|Ele caiu da bicicleta.
+hand|in|s|3|entregar|Hand in your papers.|Entreguem seus trabalhos.
+hand|out|s|3|distribuir|He handed out the books.|Ele distribuiu os livros.
+hang|around||3|ficar por ali sem fazer nada|We hung around the mall.|Ficamos de bobeira no shopping.
+hold|off||3|adiar, esperar|Let's hold off on that.|Vamos esperar um pouco com isso.
+hold|out||3|aguentar; estender|Hold out your hand.|Estenda a mão.
+leave|out|s|2|deixar de fora|You left out the best part.|Você deixou de fora a melhor parte.
+leave|behind|s|3|deixar para trás|I left my bag behind.|Deixei minha bolsa para trás.
+let|in|s|3|deixar entrar|Let the cat in.|Deixe o gato entrar.
+let|out|s|3|deixar sair, soltar|Let the dog out.|Deixe o cachorro sair.
+let|go of||2|soltar, deixar ir|Let go of my arm.|Solte o meu braço.
+live|up to||3|corresponder ao esperado|The movie lived up to the hype.|O filme correspondeu à expectativa.
+mix|up|s|3|confundir|I always mix up their names.|Sempre confundo os nomes deles.
+pick|on||3|implicar com|Stop picking on your sister.|Pare de implicar com a sua irmã.
+plan|on||2|pretender|I plan on staying home.|Pretendo ficar em casa.
+plug|in|s|3|ligar na tomada|Plug in the charger.|Ligue o carregador na tomada.
+rip|off|s|3|cobrar caro demais, enganar|That store ripped me off.|Aquela loja me enganou.
+rule|out|s|3|descartar|The doctor ruled out the flu.|O médico descartou a gripe.
+save|up||2|juntar dinheiro|I'm saving up for a car.|Estou juntando dinheiro para um carro.
+send|back|s|3|devolver|I sent the shoes back.|Devolvi os sapatos.
+set|aside|s|3|reservar, separar|Set aside some time for yourself.|Reserve um tempo para você.
+settle|for||3|se contentar com|Don't settle for less.|Não se contente com menos.
+stick|to||2|manter, seguir|Stick to the plan.|Siga o plano.
+stick|around||3|ficar mais um pouco|Stick around for dessert.|Fique para a sobremesa.
+stick|with||3|continuar com|I'll stick with water.|Vou ficar só na água.
+stand|by||3|apoiar; ficar a postos|I'll stand by you.|Vou ficar do seu lado.
+stay|away from||3|ficar longe de|Stay away from him.|Fique longe dele.
+stay|in||2|ficar em casa|Let's stay in tonight.|Vamos ficar em casa hoje à noite.
+stay|out||3|ficar fora|He stayed out all night.|Ele ficou fora a noite toda.
+stop|by||2|dar uma passada|Stop by my place later.|Dê uma passada na minha casa mais tarde.
+take|away|s|2|tirar, levar embora|They took my phone away.|Tiraram o meu celular.
+talk|into|s|3|convencer a fazer|She talked me into going.|Ela me convenceu a ir.
+talk|to||1|falar com|I need to talk to you.|Preciso falar com você.
+tear|up|s|3|rasgar; ficar com lágrimas nos olhos|He tore up the letter.|Ele rasgou a carta.
+tell|apart|s|3|diferenciar|I can't tell them apart.|Não consigo diferenciar os dois.
+think|over|s|3|pensar bem|Think it over and call me.|Pense bem e me ligue.
+think|of||2|pensar em; lembrar|I can't think of his name.|Não consigo lembrar o nome dele.
+wear|out|s|3|gastar; cansar muito|The kids wore me out.|As crianças me cansaram muito.
+wear|off||3|passar, perder o efeito|The pain is wearing off.|A dor está passando.
+wipe|off|s|3|limpar passando um pano|Wipe off the table.|Passe um pano na mesa.
+wash|up||3|lavar as mãos e o rosto|Wash up before dinner.|Lave as mãos antes do jantar.
+warm|up||2|esquentar, aquecer|Let's warm up first.|Vamos aquecer primeiro.
+wind|up||3|acabar, ir parar|We wound up at a bar.|Fomos parar em um bar.
+zone|out||3|viajar, se desligar|Sorry, I zoned out.|Desculpa, eu me desliguei.
+chill|out||2|relaxar, ficar tranquilo|Chill out, it's fine.|Relaxa, está tudo bem.
+crack|up|s|3|cair na risada, fazer rir|That joke cracked me up.|Aquela piada me fez cair na risada.
+doze|off||3|cochilar|I dozed off on the couch.|Cochilei no sofá.
+block|out|s|3|bloquear|I blocked out the noise.|Bloqueei o barulho.
+bump|into||3|encontrar por acaso; esbarrar|I bumped into my teacher.|Encontrei meu professor por acaso.
+act|up||3|dar problema; se comportar mal|My car is acting up.|Meu carro está dando problema.
+add|up||3|somar; fazer sentido|It doesn't add up.|Isso não faz sentido.
+believe|in||2|acreditar em|I believe in you.|Eu acredito em você.
+belong|to||2|pertencer a|This book belongs to me.|Este livro pertence a mim.
+clear|up|s|3|esclarecer; melhorar o tempo|The sky cleared up.|O céu abriu.
+laugh|at||2|rir de|Don't laugh at me.|Não ria de mim.
+agree|with||2|concordar com|I agree with you.|Concordo com você.
+apply|for||2|se candidatar a|I applied for a job.|Me candidatei a um emprego.
+focus|on||2|focar em|Focus on your work.|Foque no seu trabalho.
+mess|with||3|mexer com, provocar|Don't mess with him.|Não mexa com ele.
+sleep|over||3|dormir na casa de alguém|Can I sleep over?|Posso dormir aí?
+speed|up||3|acelerar|Speed up, we're late.|Acelera, estamos atrasados.
+split|up||3|se separar|They split up last month.|Eles se separaram no mês passado.
+start|over||2|começar de novo|Let's start over.|Vamos começar de novo.
+switch|off|s|3|desligar|Switch off the lights.|Desligue as luzes.`;

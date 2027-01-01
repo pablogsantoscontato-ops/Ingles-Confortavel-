@@ -4,7 +4,7 @@ import { compilar, tipoCondicional } from './padroes.js';
 import { lerAnki, LIMITES, ErroArquivo } from './arquivo.js';
 import { ESTRUTURAS } from '../dados/gramatica.js';
 import { PHRASAL_TXT } from '../dados/phrasal.js';
-import { EXPRESSOES_TXT } from '../dados/expressoes.js';
+import { EXPRESSOES_TXT, EXPRESSOES_EXTRA_TXT } from '../dados/expressoes.js';
 import { OFENSIVAS } from '../dados/ofensivas.js';
 import { TEMAS } from '../dados/temas.js';
 import { NGSL_FALADO, NGSL, CEFR } from '../dados/fontes.js';
@@ -17,7 +17,7 @@ import { pontuar } from './nota.js';
 
 export const PHRASAL = PHRASAL_TXT.split('\n').map((l) => { const [v, p, s, n, sig, ex, pt] = l.split('|'); return { v, p: p.split(' '), sep: s === 's', nivel: +n, nome: `${v} ${p}`, sig, ex, pt }; });
 const nomeDe = (v) => limpa(v).replace(/ _$/, '...').replace(' _ ', ' someone ');
-export const EXPRESSOES = EXPRESSOES_TXT.split('\n').map((l) => { const [sit, en, pt] = l.split('|'), variacoes = en.split(';'), nome = variacoes.map(nomeDe); return { sit, en: nome[0], variacoes, nome, pt }; });
+export const EXPRESSOES = [EXPRESSOES_TXT, EXPRESSOES_EXTRA_TXT].flatMap((t, k) => t.split('\n').map((l) => { const [sit, en, pt] = l.split('|'), variacoes = en.split(';'), nome = variacoes.map(nomeDe); return { sit, en: nome[0], variacoes, nome, pt, nivel: k + 1 }; }));
 /** Pares parecidos com sentidos diferentes: [{ grupo, nome, lados: [{ nome, sig, ex, pt }] }] */
 export const PARECIDAS = [], GRUPOS_PARECIDAS = [];
 PARECIDAS_TXT.split('\n').forEach((l) => {
@@ -118,12 +118,12 @@ function acharPhrasals(toks, achou) {
         if (j > i + 1 && p.every((x, m) => toks[j + m] === x)) { achou.add(k); continue; }
       }
       // objeto no meio: "turn the TV off", "pick John up"
-      if (sep && p.length === 1 && i + 2 < toks.length && ehPalavra(toks[i + 1])) {
+      if (sep && i + 2 < toks.length && ehPalavra(toks[i + 1])) {
         const certo = NO_MEIO.has(toks[i + 1]); if (!certo && (CORTA.has(toks[i + 1]) || NAO_OBJETO.has(toks[i + 1]))) continue;
         let j = i + 2; const max = i + (certo ? 7 : 4);
         while (j < toks.length && j < max && ehPalavra(toks[j]) && toks[j] !== p[0] && !CORTA.has(toks[j])) j++;
-        const dep = toks[j + 1];
-        if (toks[j] !== p[0] || (['on', 'in', 'off', 'over', 'down', 'up'].includes(p[0]) && DEPOIS.has(dep))) continue;
+        const dep = toks[j + p.length];
+        if (!p.every((z, m) => toks[j + m] === z) || (p.length === 1 && ['on', 'in', 'off', 'over', 'down', 'up'].includes(p[0]) && DEPOIS.has(dep))) continue;
         if (certo || dep === undefined || !ehPalavra(dep) || FECHA_OBJ.has(dep)) { achou.add(k); break; }
       }
     }
@@ -233,11 +233,12 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
   const faltam = []; for (let k = 0; k < 3000; k++) if (!usos[k]) faltam.push(k);
   // cobertura que o deck teria com as próximas palavras que faltam
   const ganho = (n) => faltam.slice(0, n).reduce((s, k) => s + PALAVRAS[k].n, 0) / TOTAL_USO * 100;
+  const uso = [...usos.subarray(0, 5000)];
   const r = {
-    versao: 5, quando: new Date().toISOString(), nome: nome.slice(0, 120), deck: deck || ([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
+    versao: 6, quando: new Date().toISOString(), nome: nome.slice(0, 120), deck: deck || ([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
     invertido: cols.pt >= 0 && cols.en > cols.pt, temTraducao: cols.pt >= 0,
     cartas: c, palavras: nPalavras, media: nPalavras / c.analisadas,
-    vocab: { familias: conhecidas + fora.size, naLista: conhecidas, firmes, cobertura: (cob / TOTAL_USO) * 100, faixas, faltam, tem: [...usos].map((n, k) => [k, n]).filter(([k, n]) => n && k < 3000), ganho100: ganho(100), ganho300: ganho(300) },
+    vocab: { uso, familias: conhecidas + fora.size, naLista: conhecidas, firmes, cobertura: (cob / TOTAL_USO) * 100, faixas, faltam, tem: [...usos].map((n, k) => [k, n]).filter(([k, n]) => n && k < 3000), ganho100: ganho(100), ganho300: ganho(300) },
     gramatica: gram, phrasal: phr, expressoes: exp, parecidas: par, sentidos: sen, repetidos,
     revisar: { outra: rev.outra, nOutra: rev.nOutra, quase: rev.quase, nQuase: rev.nQuase, mesma: [...traducoes].filter(([, l]) => l.length > 1).slice(0, 80).map(([, l]) => l), ingles: porUso(rev.ingles), portugues: porUso(rev.portugues) },
     fontes: FONTES.map(({ id, palavras: l }) => { const falta = l.filter((w) => { const k = familiaDe(w); return k === undefined ? !fora.has(w) : !usos[k]; }); return { id, n: l.length, tem: l.length - falta.length, pct: (1 - falta.length / l.length) * 100, faltam: falta.slice(0, 800) }; }),

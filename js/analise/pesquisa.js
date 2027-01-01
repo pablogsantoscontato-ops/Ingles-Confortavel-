@@ -1,5 +1,6 @@
 /* Pesquisa dentro do deck enviado. "go" acha "went" e "going"; em português, acento não importa; entre aspas, só a frase exata. */
 import { familiaDe, verboBase } from './texto.js';
+import { raizDe } from './raizes.js';
 import { semAcento } from './escrita.js';
 
 /** Marcas de cada carta, somadas em um número só. */
@@ -16,23 +17,28 @@ export function lerBusca(q) {
 }
 /** Prepara as cartas uma vez; depois cada busca é rápida. */
 export function indexar(cartas) { return cartas.map((c) => { const en = simples(c[0]).match(PARTES) || [], pt = simples(c[1]).match(PARTES) || []; return { c, en, pt, t: [` ${en.join(' ')} `, ` ${pt.join(' ')} `] }; }); }
-const igualEn = (w, q, f) => w === q || (f !== undefined && fam(w) === f) || (q.length > 2 && w.startsWith(q));
-const igualPt = (w, q) => w === q || (q.length > 2 && w.startsWith(q));
+/** modo: familia (go, went, going), exata (só go) ou raiz (happy, unhappy, happiness). */
+const igualEn = (w, q, f, modo) => w === q || (modo !== 'exata' && ((f !== undefined && (fam(w) === f || (modo === 'raiz' && raizDe(fam(w)) === raizDe(f)))) || (q.length > 2 && w.startsWith(q))));
+const igualPt = (w, q, modo) => w === q || (modo !== 'exata' && q.length > 2 && w.startsWith(q));
 
 /** lado: '' os dois, 'en' ou 'pt'. filtros: { marca, g, p, x, tema } com tema = Set de famílias. Devolve as cartas na ordem do deck. */
-export function pesquisar(indice, q, { lado = '', marca = 0, g = -1, p = -1, x = -1, tema = null } = {}) {
+export function pesquisar(indice, q, { lado = '', modo = 'familia', faixa = 0, marca = 0, g = -1, p = -1, x = -1, tema = null } = {}) {
   const b = lerBusca(q), qs = b.palavras.map((w) => [w, fam(w)]), en = lado !== 'pt', pt = lado !== 'en';
   return indice.filter((i) => {
     const c = i.c;
     if (marca && !(c[5] & marca)) return false;
-    if (g >= 0 && !c[2].includes(g)) return false; if (p >= 0 && !c[3].includes(p)) return false; if (x >= 0 && !c[4].includes(x)) return false;
+    if (g >= 0 && !c[2].includes(g)) return false; if (p instanceof Set ? !c[3].some((k) => p.has(k)) : p >= 0 && !c[3].includes(p)) return false; if (x >= 0 && !c[4].includes(x)) return false;
+    if (faixa && !naFaixa(i, faixa)) return false;
     if (tema && !i.en.some((w) => tema.has(fam(w)))) return false;
     return b.frases.every((f) => (en && i.t[0].includes(` ${f} `)) || (pt && i.t[1].includes(` ${f} `)))
-      && qs.every(([w, f]) => (en && i.en.some((z) => igualEn(z, w, f))) || (pt && i.pt.some((z) => igualPt(z, w))));
+      && qs.every(([w, f]) => (en && i.en.some((z) => igualEn(z, w, f, modo))) || (pt && i.pt.some((z) => igualPt(z, w, modo))));
   }).map((i) => i.c);
 }
+/** 1: todas entre as 1.000 mais usadas. 2: tem palavra de 1.001 a 3.000. 3: tem palavra mais rara. */
+function naFaixa(i, n) { i.pos ??= (() => { let m = 0, meio = false; for (const w of i.en) { if (/\d/.test(w) || w.length < 2) continue; const k = CURTAS.has(w) ? 0 : fam(w) ?? 9e9; if (k > m) m = k; if (k >= 1000 && k < 3000) meio = true; } return { m, meio }; })(); return n === 1 ? i.pos.m < 1000 : n === 2 ? i.pos.meio : i.pos.m >= 3000; }
+const CURTAS = new Set('im ive id ill youre youve youll youd hes shes its were weve well theyre theyve theyll thats whats wheres whos theres heres lets dont doesnt didnt isnt arent wasnt werent cant couldnt wont wouldnt shouldnt havent hasnt hadnt aint yall gonna wanna gotta'.split(' '));
 /** Pedaços do texto, marcando o que bate com a busca: [[texto, true ou false]]. */
-export function pedacos(texto, q, ingles) {
+export function pedacos(texto, q, ingles, modo = 'familia') {
   const b = lerBusca(q), qs = [...b.palavras, ...b.frases.flatMap((f) => f.split(' '))].map((w) => [w, fam(w)]); if (!qs.length) return [[texto, false]];
-  return texto.split(/([\p{L}\p{N}]+(?:['’][\p{L}]+)*)/u).filter(Boolean).map((t) => { const w = simples(t); return [t, /[\p{L}\p{N}]/u.test(t) && qs.some(([x, f]) => (ingles ? igualEn(w, x, f) : igualPt(w, x)))]; });
+  return texto.split(/([\p{L}\p{N}]+(?:['’][\p{L}]+)*)/u).filter(Boolean).map((t) => { const w = simples(t); return [t, /[\p{L}\p{N}]/u.test(t) && qs.some(([x, f]) => (ingles ? igualEn(w, x, f, modo) : igualPt(w, x, modo)))]; });
 }
