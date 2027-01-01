@@ -137,18 +137,19 @@ function duasColunas(p, l) {
   }
 }
 function phrasal(p, r, { PHRASAL }) {
-  const falta = PHRASAL.filter((_, i) => !r.phrasal[i].n), tem = PHRASAL.filter((_, i) => r.phrasal[i].n), ess = falta.filter((x) => x.nivel === 1), out = falta.filter((x) => x.nivel !== 1);
+  const falta = PHRASAL.filter((_, i) => !r.phrasal[i].n), tem = PHRASAL.filter((_, i) => r.phrasal[i].n), ess = falta.filter((x) => x.nivel === 1), out = falta.filter((x) => x.nivel === 2), alem = falta.filter((x) => x.nivel === 3).length;
   p.secao('Phrasal verbs', `${tem.length} dos ${PHRASAL.length} phrasal verbs mais úteis em conversa estão no seu deck. Dos essenciais, você tem ${r.nota.essenciaisPhr}%.`);
   if (ess.length) { p.sub(`Essenciais que faltam (${ess.length})`, 30); duasColunas(p, ess); p.y += 3; }
   if (out.length) { p.sub(`Outros que faltam (${out.length})`, 26); corrida(p, out.map((x) => `${x.nome} (${x.sig.split(/[,;]/)[0]})`)); }
+  if (alem) p.texto(`${out.length || ess.length ? 'Faltam também' : 'Faltam'} ${alem} menos comuns, que pesam pouco na nota. A lista completa está no site.`, { tam: 9.8, c: C.cinza, depois: 3 });
   if (tem.length) { p.sub(`Já estão no seu deck (${tem.length})`, 26); corrida(p, tem.map((x) => x.nome)); }
 }
 function expressoes(p, r, { EXPRESSOES }) {
   const tot = r.expressoes.filter((x) => x.n).length;
   p.secao('Expressões de conversa', `${tot} de ${EXPRESSOES.length} expressões comuns aparecem no seu deck. São frases prontas e palavras que costumam andar juntas, como "make a decision".`);
-  for (const [id, nome] of SITUACOES) { const l = EXPRESSOES.map((e, i) => [e, r.expressoes[i].n]).filter(([e]) => e.sit === id), falta = l.filter((x) => !x[1]), tem = l.length - falta.length, v = (tem / l.length) * 100;
+  for (const [id, nome] of SITUACOES) { const l = EXPRESSOES.map((e, i) => [e, r.expressoes[i].n]).filter(([e]) => e.sit === id), todas = l.filter((x) => !x[1]), falta = todas.filter(([e]) => e.nivel === 1), alem = todas.length - falta.length, tem = l.length - todas.length, v = (tem / l.length) * 100;
     p.cabe(20); p.linha(nome, M, p.y + 5, 'forte', 11); p.linha(`${tem} de ${l.length}`, L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.barra(M, p.y + 7.6, W, v, C[sinal(v)[0]]); p.y += 13;
-    p.texto(falta.length ? `Faltam: ${falta.map(([e]) => `${e.en.replace(/[?!.]+$/, (m) => (m === '?' || m === '!' ? m : ''))} (${e.pt.replace(/\.$/, '')})`).join('; ')}.` : 'Você tem todas as desta situação.', { tam: 9.8, c: C.cinza, depois: 4 }); }
+    p.texto(falta.length ? `Faltam: ${falta.map(([e]) => `${e.en.replace(/[?!.]+$/, (m) => (m === '?' || m === '!' ? m : ''))} (${e.pt.replace(/\.$/, '')})`).join('; ')}.${alem ? ` E mais ${alem} menos ${alem > 1 ? 'comuns' : 'comum'}, no site.` : ''}` : alem ? `Você tem todas as mais usadas. ${alem > 1 ? `Faltam ${alem} menos comuns` : 'Falta 1 menos comum'}, no site.` : 'Você tem todas as desta situação.', { tam: 9.8, c: C.cinza, depois: 4 }); }
 }
 /** Só o que a pessoa escolheu conferir. */
 function revisao(p, r, { prefs: pf = {} }) {

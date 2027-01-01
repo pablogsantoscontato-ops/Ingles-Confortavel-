@@ -9,7 +9,7 @@ const FONTES_SITE = [
   ['NGSL-Spoken 1.2', 'Browne e Culligan. As 721 palavras que formam até 90% do inglês falado sem roteiro. Usamos 719: saíram duas marcas de transcrição.', 'https://www.newgeneralservicelist.com/ngsl-spoken', 'Licença CC BY-SA 4.0'],
   ['NGSL 1.2', 'Browne, Culligan e Phillips. Cerca de 2.800 palavras essenciais, tiradas de 273 milhões de palavras do Cambridge English Corpus. Cobre perto de 92% dos textos comuns.', 'https://www.newgeneralservicelist.com/new-general-service-list', 'Licença CC BY-SA 4.0'],
   ['CEFR-J 1.5', 'Yukio Tono, Universidade de Estudos Estrangeiros de Tóquio. Diz em que nível, de A1 a B2, cada palavra costuma ser aprendida.', 'https://github.com/openlanguageprofiles/olp-en-cefrj', 'Uso livre com citação da fonte'],
-  ['Phrasal verbs: Liu e a PHaVE List', 'Os 150 phrasal verbs mais frequentes, com dados do COCA, o grande banco de inglês americano. Nossa lista tem textos próprios e inclui a maioria deles (122 dos 150).', 'https://doi.org/10.1177/1362168814559798', 'Usada só para conferir, sem copiar o conteúdo'],
+  ['Phrasal verbs: Liu e a PHaVE List', 'Os 150 phrasal verbs mais frequentes, com dados do COCA, o grande banco de inglês americano. Nossa lista tem textos próprios e inclui a maioria deles.', 'https://doi.org/10.1177/1362168814559798', 'Usada só para conferir, sem copiar o conteúdo'],
   ['Ordem das palavras: FrequencyWords', 'Hermit Dave. Contagem de palavras em legendas de filmes e séries do OpenSubtitles 2018. Tiramos nomes próprios, ruídos e palavrões e juntamos as formas de cada palavra com a ajuda do WordNet, da Universidade de Princeton.', 'https://github.com/hermitdave/FrequencyWords', 'Licença CC BY-SA 4.0'],
 ];
 const CONSULTA = [
