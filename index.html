@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0D0F12">
+  <meta name="description" content="Analise seu deck do Anki de graça: veja quanto ele cobre das palavras mais usadas do inglês, dos phrasal verbs, da gramática e das expressões de conversa, e o que falta melhorar.">
+  <meta name="author" content="Pablo Gonçalves Santos">
+  <meta property="og:title" content="Inglês Confortável">
+  <meta property="og:description" content="Descubra se o seu deck do Anki prepara você para uma conversa de verdade.">
+  <meta property="og:type" content="website">
+  <title>Inglês Confortável</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="vendor/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/schibsted-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/identidade.css">
+  <link rel="stylesheet" href="css/acabamento.css">
+  <link rel="stylesheet" href="css/paginas.css">
+  <script src="js/tema.js"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo" id="pular">Pular para o conteúdo</a>
+
+  <aside class="sidebar" aria-label="Navegação principal">
+    <a class="marca" href="#analisar" aria-label="Inglês Confortável, início"><span id="logo-pc"></span><span class="marca-nome">Inglês <b>Confortável</b></span></a>
+    <nav id="nav-lateral" class="nav-lateral"></nav>
+    <p class="sidebar-rodape credito">Criado por Pablo Gonçalves Santos, com a ajuda do Claude</p>
+  </aside>
+
+  <header class="topo-movel">
+    <a class="marca-compacta" href="#analisar" aria-label="Inglês Confortável, início" id="logo-movel"></a>
+    <span class="topo-titulo" id="titulo-movel">Inglês Confortável</span>
+    <button class="btn-tema btn-tema-icone" id="tema-movel" type="button"></button>
+  </header>
+
+  <div class="principal">
+    <header class="topo-pc">
+      <div class="trilha"><span class="trilha-app">Inglês Confortável</span><span class="trilha-sep">/</span><span id="titulo-pc"></span></div>
+      <button class="btn-tema" id="tema-pc" type="button"></button>
+    </header>
+    <main id="conteudo" class="conteudo" tabindex="-1"></main>
+  </div>
+
+  <nav class="barra-inferior" id="barra-inferior" aria-label="Navegação rápida"></nav>
+  <div class="folha-fundo" id="folha-fundo" hidden></div>
+  <div class="folha-mais" id="folha-mais" role="dialog" aria-modal="true" aria-label="Mais páginas" hidden></div>
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+  <noscript><p class="sem-js">O Inglês Confortável precisa de JavaScript ativado para funcionar.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

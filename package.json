@@ -1,0 +1,2 @@
+{"type":"module","private":true,"name":"ingles-confortavel","scripts":{"start": "node testes/servidor.mjs",
+    "test":"node --test testes/*.test.mjs"}}

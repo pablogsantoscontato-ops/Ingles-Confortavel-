@@ -1,0 +1,118 @@
+/* ==========================================================
+   Design tokens do Inglês Confortável. Mesma base do Proficiency Study
+   (grafite e papel, Inter e Schibsted Grotesk), com azul-cobalto como cor de marca:
+   verde, amarelo e vermelho ficam livres para dizer "coberto", "pouco" e "falta".
+   ========================================================== */
+@font-face {
+  font-family: "Inter";
+  src: url("../vendor/fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../vendor/fonts/schibsted-grotesk-latin-wght.woff2") format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* Marca (tema escuro — padrão) */
+  --marca: #3F6DF2;
+  --marca-t: #8FAEFF;
+  --azul: #6FC3E8;
+  --ciano: #E8B04B;
+  --acento: #E8B04B;
+  --sobre-marca: #FFFFFF;
+  --grad: var(--marca);
+  --grad-suave: rgba(79, 124, 255, .14);
+  --marca-10: rgba(79, 124, 255, .12);
+  --marca-20: rgba(79, 124, 255, .24);
+  --marca-35: rgba(143, 174, 255, .45);
+
+  /* Status em relação à meta */
+  --verde: #4CC38A;
+  --amarelo: #E5A93B;
+  --vermelho: #D0645D;
+
+  /* Superfícies: grafite */
+  --fundo: #0D0F12;
+  --fundo-2: #111317;
+  --card: #16191D;
+  --card-solido: #16191D;
+  --card-2: #1E2126;
+  --borda: #262A30;
+  --borda-2: #353A42;
+  --grade: rgba(170, 180, 195, .12);
+  --texto: #ECEEF1;
+  --texto-2: #A7AEB9;
+  --texto-3: #858C98;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .35);
+  --sombra-hover: 0 4px 14px -6px rgba(0, 0, 0, .6);
+  --sombra-flutuante: 0 16px 40px -16px rgba(0, 0, 0, .75);
+  --brilho-fundo: none;
+
+  /* Tipografia */
+  --fonte: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-display: "Schibsted Grotesk", var(--fonte);
+  --fonte-serifa: var(--fonte-display);
+  --fs-xs: .75rem;
+  --fs-sm: .8125rem;
+  --fs-md: .9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+
+  /* Espaçamentos */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 20px; --e6: 24px; --e8: 32px; --e10: 40px;
+
+  /* Bordas: controles 8px, cartões 12px, palco do timer 20px */
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* Layout */
+  --sidebar: 244px;
+  --topo-movel: 56px;
+  --barra-inf: 64px;
+  --seguro-inf: env(safe-area-inset-bottom, 0px);
+
+  /* Movimento */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --t-rapido: .15s;
+  --t: .22s;
+  --t-lento: .45s;
+
+  color-scheme: dark;
+}
+
+/* Tema claro: papel branco sobre cinza frio */
+:root[data-tema="claro"] {
+  --marca: #1F4FD8;
+  --marca-t: #1A43BA;
+  --azul: #1B7FA8;
+  --ciano: #A9771A;
+  --acento: #A9771A;
+  --grad-suave: rgba(31, 79, 216, .07);
+  --marca-10: rgba(31, 79, 216, .07);
+  --marca-20: rgba(31, 79, 216, .16);
+  --marca-35: rgba(31, 79, 216, .38);
+  --verde: #1C8A57;
+  --amarelo: #B07318;
+  --vermelho: #A9473F;
+  --fundo: #F3F4F6;
+  --fundo-2: #FAFAFB;
+  --card: #FFFFFF;
+  --card-solido: #FFFFFF;
+  --card-2: #F1F2F4;
+  --borda: #E2E4E8;
+  --borda-2: #CDD1D8;
+  --grade: rgba(20, 28, 40, .08);
+  --texto: #15171C;
+  --texto-2: #4B5260;
+  --texto-3: #656C7A;
+  --sombra: 0 1px 2px rgba(16, 20, 28, .06);
+  --sombra-hover: 0 4px 14px -6px rgba(16, 20, 28, .16);
+  --sombra-flutuante: 0 16px 40px -16px rgba(16, 20, 28, .3);
+  color-scheme: light;
+}

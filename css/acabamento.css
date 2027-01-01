@@ -1,0 +1,50 @@
+/* ==========================================================
+   Acabamento — camada final de refinamento.
+   Pesquisa, sanfonas, ajuda e técnicas com cara de manual.
+   ========================================================== */
+
+body {
+  font-feature-settings: "cv11" 1, "ss01" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  line-height: 1.55;
+}
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+.pilula { border-radius: var(--r-sm); font-weight: 600; letter-spacing: .01em; }
+
+/* ---------- Pesquisa (Ajuda / FAQ / Técnicas) ---------- */
+.busca-input { height: 50px; border-radius: var(--r-lg); font-size: .98rem; background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+.busca-atalho { font: 600 .72rem/1 var(--fonte); padding: 4px 7px; border-radius: 4px; border: 1px solid var(--borda-2); color: var(--texto-3); background: var(--card-2); }
+.busca-chips .chip { min-height: 32px; font-size: .82rem; border-radius: var(--r); background: transparent; }
+.busca-chips .chip.ativo, .busca-chips .chip[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
+.busca-info { font-size: .8rem; color: var(--texto-3); }
+
+/* ---------- Sanfona com cara de manual ---------- */
+.sanfona { gap: 0; border: 1px solid var(--borda); border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
+.sf-item { border: 0; border-radius: 0; background: none; border-top: 1px solid var(--borda); position: relative; }
+.sf-item:first-child { border-top: 0; }
+.sf-item.aberto { box-shadow: none; background: color-mix(in srgb, var(--card-2) 35%, var(--card)); }
+.sf-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--marca); transform: scaleY(0); transform-origin: top; transition: transform var(--t) var(--ease); }
+.sf-item.aberto::before { transform: scaleY(1); }
+.sf-cab { padding: 18px 22px; min-height: 62px; gap: 16px; font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+.sf-cab:hover .sf-tit { color: var(--marca-t); }
+.sf-tit { transition: color var(--t-rapido); }
+.sf-cab .sf-cat {
+  margin-left: auto; padding: 0; border: 0; background: none; border-radius: 0;
+  font-size: .78rem; font-weight: 500; color: var(--texto-3); white-space: nowrap;
+}
+.sf-cab .ico-seta { width: 30px; height: 30px; padding: 7px; border-radius: 50%; border: 1px solid var(--borda); box-sizing: border-box; }
+.sf-item.aberto .ico-seta { border-color: var(--marca); background: var(--marca); color: #fff; }
+.sf-texto { padding: 0 22px 24px; font-size: .95rem; line-height: 1.65; color: var(--texto-2); max-width: 78ch; }
+.sf-texto > p:first-child { margin-top: 0; color: var(--texto); }
+
+/* passos numerados */
+.sf-texto ol { list-style: none; counter-reset: passo; padding: 0; margin: 16px 0 4px; display: flex; flex-direction: column; gap: 10px; }
+.sf-texto ol li { counter-increment: passo; position: relative; padding-left: 38px; margin: 0; min-height: 24px; }
+.sf-texto ol li::before {
+  content: counter(passo); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--marca-t); background: var(--marca-10); border: 1px solid var(--marca-20);
+}
+@media (max-width: 640px) { .sf-cab { padding: 16px; } .sf-texto { padding: 0 16px 20px; } }

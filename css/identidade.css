@@ -1,0 +1,141 @@
+/* ==========================================================
+   Identidade visual (herdada do Proficiency Study) — "mesa de estudo"
+   Camada carregada depois de páginas/componentes. Objetivo: cara de
+   produto de verdade, calmo e preciso.
+   - Neutros grafite (escuro) e papel branco sobre cinza frio (claro)
+   - Cor de marca só em ação principal, item ativo e progresso
+   - Títulos e números em Schibsted Grotesk; interface em Inter
+   - Rótulos em frase normal (sem caixa-alta espaçada)
+   ========================================================== */
+
+/* ---------- Fundo ---------- */
+body { background: var(--fundo); }
+
+/* ---------- Tipografia ---------- */
+h1, h2, h3, h4, .modal h2, .bv h2 { font-family: var(--fonte-display); }
+h1, .cab-pagina h1 {
+  font-weight: 700;
+  letter-spacing: -.025em;
+  font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.35rem);
+  line-height: 1.08;
+}
+.cab-pagina { position: relative; padding-bottom: var(--e5); margin-bottom: var(--e6); border-bottom: 1px solid var(--borda); }
+.cab-pagina::after { display: none; }
+.cab-pagina .sub { font-size: 1rem; line-height: 1.6; color: var(--texto-2); max-width: 64ch; margin-top: 8px; }
+.cab-pagina .sub a { color: var(--texto); text-decoration: underline; text-decoration-color: var(--marca); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+
+/* títulos de cartão: frase normal, peso médio, cor de texto */
+.card-cab h2, .folha-cab h2 {
+  font-family: var(--fonte);
+  font-size: .9375rem; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: var(--texto);
+}
+.card-cab h2 .ico { width: 18px; height: 18px; color: var(--texto-3); }
+
+/* números grandes: Schibsted, algarismos de largura fixa */
+.tile-valor, .anel-heroi .anel-num, .anel-metas .anel-num, .anel-calc .anel-num, .heroi-nums b, .grande,
+.total-mes b, .seq-num b, .sug-hora, .calc-acordar b, .previa-grade b, .hist-dur, .foco-tempo {
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* rótulos pequenos que antes eram caixa-alta */
+.tile-cab, .nova-mat-tit, .anos-tit, .hoje-tit, .aj-sub, .aj-exemplo b, .dica-cat, .sf-cab .sf-cat, .trilha {
+  text-transform: none; letter-spacing: 0;
+}
+.cal-semana span, .rec-dia small, .prova-dia small { text-transform: none; letter-spacing: 0; }
+
+/* ---------- Cartões ---------- */
+.card { border-radius: var(--r-lg); box-shadow: var(--sombra); }
+.card::before { display: none; }
+.heroi { border-top: 1px solid var(--borda); }
+
+.tile { gap: 6px; border-left: 1px solid var(--borda); padding: 16px; transition: border-color var(--t) var(--ease); }
+.tile:hover { border-left-color: var(--borda); border-color: var(--borda-2); }
+.tile-cab { font-size: .8125rem; font-weight: 500; color: var(--texto-2); line-height: 1.3; }
+.tile-ic { background: var(--card-2); border: 0; border-radius: var(--r-sm); width: 26px; height: 26px; color: var(--texto-2); }
+.tile-valor { font-size: 1.65rem; line-height: 1.1; overflow-wrap: anywhere; }
+.tile-desc { font-size: .78rem; color: var(--texto-3); line-height: 1.4; }
+
+/* ---------- Botões e controles ---------- */
+.btn { border-radius: var(--r); font-weight: 600; letter-spacing: -.005em; }
+.btn-primario { background: var(--marca); color: var(--sobre-marca); box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 1px 2px rgba(0, 0, 0, .14); }
+.btn-primario:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--marca) 88%, #000); }
+.btn-sec { background: var(--card); border-color: var(--borda-2); box-shadow: var(--sombra); }
+.btn-sec:hover:not(:disabled) { background: var(--card-2); border-color: var(--borda-2); }
+.btn-ajuda { border-radius: var(--r-sm); }
+
+.chip { border-radius: var(--r); }
+.chip.ativo, .chip[aria-pressed="true"] { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+.chip.ativo .ico, .chip[aria-pressed="true"] .ico { color: inherit; }
+
+.segmentos { border-radius: var(--r); background: var(--card-2); border: 1px solid var(--borda); }
+.segmentos button { border-radius: 6px; }
+.segmentos button[aria-selected="true"], .segmentos button.ativo {
+  background: var(--card-solido); color: var(--texto); box-shadow: 0 1px 2px rgba(0, 0, 0, .14), inset 0 0 0 1px var(--borda-2);
+}
+
+.campo label { font-weight: 600; font-size: .84rem; letter-spacing: -.003em; }
+.campo input, .campo select, .campo textarea, select, textarea { border-radius: var(--r); }
+
+/* foco de teclado bem visível em tudo */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--marca-t); outline-offset: 2px;
+}
+
+/* ---------- Menu lateral: neutro, item ativo discreto ---------- */
+.sidebar { background: var(--fundo-2); border-right: 1px solid var(--borda); color: var(--texto); }
+.sidebar .marca { color: var(--texto); border-bottom-color: var(--borda); }
+.marca-nome { font-family: var(--fonte-display); font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; }
+.marca-nome b { font-style: normal; font-weight: 500; color: var(--texto-2); opacity: 1; }
+
+.sidebar .nav-grupo-titulo { color: var(--texto-3); font-size: .75rem; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 10px 12px 4px; }
+.sidebar .nav-item { color: var(--texto-2); border-radius: var(--r); padding: 7px 12px; min-height: 36px; }
+.sidebar .nav-item:hover { background: var(--card-2); color: var(--texto); }
+.sidebar .nav-item.ativo { background: var(--card-2); color: var(--texto); font-weight: 600; box-shadow: inset 0 0 0 1px var(--borda); }
+.sidebar .nav-item.ativo::before { display: block; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--marca); }
+.sidebar .nav-item.ativo .ico { color: var(--marca-t); }
+:root[data-tema="claro"] .sidebar .nav-item.ativo { background: var(--card); box-shadow: 0 1px 2px rgba(16, 20, 28, .06), inset 0 0 0 1px var(--borda); }
+.sidebar .sidebar-rodape { border-top-color: var(--borda); }
+.sidebar .rodape-user small { color: var(--texto-3); }
+.sidebar .avatar { background: var(--card-2); border-color: var(--borda-2); color: var(--texto); }
+
+/* ---------- Topo do PC ---------- */
+.topo-pc { background: color-mix(in srgb, var(--fundo) 86%, transparent); }
+.trilha { font-size: .86rem; }
+#titulo-pc { color: var(--texto); font-weight: 600; }
+.btn-tema { border-radius: var(--r); }
+
+/* ---------- Celular: topo e barra inferior encaixada ---------- */
+.topo-movel { background: color-mix(in srgb, var(--fundo) 86%, transparent); }
+.topo-titulo { font-family: var(--fonte-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -.015em; }
+.barra-inferior {
+  background: color-mix(in srgb, var(--fundo-2) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-top: 1px solid var(--borda);
+}
+.bn-item { border-radius: 12px; font-size: .6875rem; font-weight: 500; }
+.bn-item.ativo { background: none; color: var(--texto); font-weight: 600; }
+.bn-item.ativo .ico { color: var(--marca-t); }
+.bn-item.ativo::after { display: none; }
+.bn-acao { width: 46px; height: 46px; border-radius: 14px; background: var(--marca); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--marca) 70%, transparent); }
+.bn-acao.ativo { box-shadow: 0 0 0 3px var(--marca-35); }
+.folha-mais { border-radius: 18px 18px 0 0; }
+.folha-item { border-radius: var(--r-lg); background: var(--card); }
+.folha-item .ico { color: var(--texto-2); }
+.folha-item.ativo .ico { color: var(--marca-t); }
+
+/* ---------- Movimento: uma entrada curta e discreta ---------- */
+@keyframes entrar-suave { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.entra { animation-name: entrar-suave; animation-duration: .32s; }
+@media (prefers-reduced-motion: reduce) { .entra { animation: none; } }
+
+/* ---------- Acessibilidade (contraste AA) ---------- */
+:root[data-tema="claro"] { --amarelo: #93600F; }
+:root:not([data-tema="claro"]) { --vermelho: #E27C75; }
+.cal-dia.futuro { opacity: 1; }
+.cal-dia.futuro .cal-num { color: var(--texto-3); }
+.cal-q4 .cal-h { opacity: 1; }
+/* links no meio do texto: sublinhados, não só pela cor */
+p a, small a, li a, .mini a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
