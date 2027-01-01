@@ -23,6 +23,7 @@ test('cada expressão é reconhecida', () => {
 });
 
 const SIM = [
+  ['I called, but nobody answered.', 'causa'], ['I was asleep, when you called.', 'tempo'],
   ['If I were you, I would quit.', 'cond-2'], ["I'd go if I could.", 'cond-2'], ["If you had told me, I'd have helped.", 'cond-3'], ['I would have called you if I had known.', 'cond-3'],
   ['Call me if you need help.', 'cond-1'], ["If you don't hurry, you'll miss the bus.", 'cond-1'], ['If you heat ice, it melts.', 'cond-0'], ['If it rains, I get sad.', 'cond-0'],
   ['Have you ever been to Canada?', 'present-perfect'], ["He's been working a lot.", 'present-perfect-continuous'], ['She has never seen snow.', 'present-perfect'], ["They'd already left.", 'past-perfect'],

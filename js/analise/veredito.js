@@ -25,8 +25,8 @@ export function explicarPerguntas(r) {
   const c = pctCob(r), g = r.nota;
   const t = {
     abrange: `Seu deck tem ${n0(faixa(r, 3000).tem)} das 3.000 famílias de palavras mais usadas (${n0(faixa(r, 3000).pct)}%) e ${n0(faixa(r, 1000).tem)} das 1.000 primeiras.`,
-    conversa: `Ele tem ${n0(Math.floor(fonte(r, 'falado').pct))}% da lista de inglês falado do NGSL, treina bem ${g.firmes} das ${ESTRUTURAS.length} estruturas de gramática mais comuns e tem ${g.essenciaisPhr}% dos phrasal verbs essenciais.`,
-    entender: `De cada 100 palavras ditas em filmes e séries, cerca de ${n0(Math.floor(r.vocab.cobertura))} estão em alguma carta sua. Os estudos usam 95 como referência.`,
+    conversa: `Ele prepara bem para ${g.prontos} das ${g.momentos.length} situações de conversa que o site confere e tem ${n0(Math.floor(fonte(r, 'falado').pct))}% das palavras mais usadas no inglês falado.`,
+    entender: `De cada 100 palavras faladas, cerca de ${n0(Math.floor(r.vocab.cobertura))} estão em alguma carta sua. Com 95 ou mais, fica bem mais fácil acompanhar sem parar toda hora.`,
   };
   return g.perguntas.map((q) => ({ ...q, texto: t[q.id] }));
 }
@@ -36,7 +36,7 @@ export function prioridades(r, { PHRASAL, EXPRESSOES }) {
   const l = [], f1 = faixa(r, 1000), f3 = faixa(r, 3000), p = r.nota.partes;
   const falta1 = 1000 - f1.tem, falta3 = 3000 - f3.tem;
   const ff = fonte(r, 'falado'), nf = ff.n - ff.tem;
-  if (falta1 > 60) l.push({ ganho: PESOS.vocabulario * (100 - p.vocabulario), aba: 'vocabulario', titulo: `Aprenda as ${n0(falta1)} palavras que faltam das 1.000 mais usadas`, texto: `Comece pelas 100 primeiras da lista. Só elas levam sua cobertura de ${pctCob(r)}% para ${n1(Math.min(100, r.vocab.cobertura + r.vocab.ganho100))}% do que se fala em filmes e séries.${nf ? ` ${n0(nf)} palavras que faltam também estão na lista de inglês falado do NGSL.` : ''}` });
+  if (falta1 > 60) l.push({ ganho: PESOS.vocabulario * (100 - p.vocabulario), aba: 'vocabulario', titulo: `Aprenda as ${n0(falta1)} palavras que faltam das 1.000 mais usadas`, texto: `Comece pelas 100 primeiras da lista. Só elas levam sua cobertura de ${pctCob(r)}% para ${n1(Math.min(100, r.vocab.cobertura + r.vocab.ganho100))}% das palavras faladas no dia a dia.${nf ? ` ${n0(nf)} palavras que faltam também estão na lista de inglês falado do NGSL.` : ''}` });
   else if (falta3 > 600) l.push({ ganho: PESOS.vocabulario * (100 - p.vocabulario), aba: 'vocabulario', titulo: 'Avance para as 3.000 famílias mais usadas', texto: `As 1.000 primeiras estão quase completas. Faltam ${n0(falta3)} das 3.000, e as primeiras da lista são as que mais aparecem.` });
   const ausentes = ESTRUTURAS.filter((e, i) => !r.gramatica[i].n && e.peso >= 2), fracas = ESTRUTURAS.filter((e, i) => r.gramatica[i].n && r.gramatica[i].n < 4 && e.peso === 3);
   if (ausentes.length || fracas.length > 2) l.push({ ganho: PESOS.gramatica * (100 - p.gramatica), aba: 'gramatica', titulo: ausentes.length ? `Inclua ${ausentes.length === 1 ? 'a estrutura que falta' : `as ${ausentes.length} estruturas que faltam`}` : 'Reforce as estruturas com poucas cartas', texto: `${ausentes.length ? 'Não aparecem em nenhuma carta' : 'Aparecem em menos de 4 cartas'}: ${(ausentes.length ? ausentes : fracas).slice(0, 4).map((e) => e.nome).join('; ')}${(ausentes.length || fracas.length) > 4 ? ' e outras' : ''}.` });
@@ -44,6 +44,8 @@ export function prioridades(r, { PHRASAL, EXPRESSOES }) {
   if (fp.length > 8) l.push({ ganho: PESOS.phrasal * (100 - p.phrasal), aba: 'phrasal-verbs', titulo: `Adicione ${fp.length} phrasal verbs essenciais`, texto: `Por exemplo: ${fp.slice(0, 5).map((x) => x.nome).join(', ')}.` });
   const fe = EXPRESSOES.filter((x, i) => !r.expressoes[i].n);
   if (fe.length > 20) l.push({ ganho: PESOS.expressoes * (100 - p.expressoes), aba: 'expressoes', titulo: 'Treine mais expressões prontas', texto: `Faltam ${fe.length}, como "${fe[0].en}" e "${fe[Math.min(12, fe.length - 1)].en}".` });
+  const fr = [...r.nota.momentos].sort((a, b) => a.pct - b.pct).filter((m) => m.pct < 60);
+  if (fr.length) l.push({ ganho: 1800, aba: fr[0].aba, titulo: `Prepare-se para ${fr.length === 1 ? 'uma situação' : `${fr.length} situações`} de conversa`, texto: `Seu deck ajuda pouco a: ${fr.slice(0, 3).map((m) => m.nome.charAt(0).toLowerCase() + m.nome.slice(1)).join('; ')}. Para a primeira, faltam, por exemplo: ${fr[0].faltam.slice(0, 3).map((t) => `"${t}"`).join(', ')}.` });
   const at = assuntos(r).filter((a) => a.pct < 60);
   if (at.length) l.push({ ganho: 900, aba: 'assuntos', titulo: at.length === 1 ? `Complete o assunto "${at[0].nome}"` : `Complete ${at.length} assuntos do dia a dia`, texto: `Seu deck tem poucas palavras para falar de: ${at.slice(0, 4).map((a) => a.nome.toLowerCase()).join('; ')}${at.length > 4 ? ' e outros' : ''}.` });
   const c = r.cartas;
@@ -85,8 +87,9 @@ export function pontosFortes(r, { PHRASAL, EXPRESSOES }) {
   const l = [], f = [...r.vocab.faixas].reverse().find((x) => x.pct >= 80), c = r.cartas;
   if (f) l.push(`Tem ${n0(Math.floor(f.pct))}% das ${n0(f.ate)} palavras mais usadas do inglês.`);
   if (fonte(r, 'falado').pct >= 75) l.push(`Tem ${n0(Math.floor(fonte(r, 'falado').pct))}% das palavras da lista de inglês falado do NGSL.`);
-  if (r.vocab.cobertura >= 90) l.push(`Cobre ${pctCob(r)}% das palavras ditas em filmes e séries.`);
+  if (r.vocab.cobertura >= 90) l.push(`Cobre ${pctCob(r)}% das palavras faladas no dia a dia.`);
   if (r.nota.partes.gramatica >= 60) l.push(`Traz ${r.nota.presentes} das ${ESTRUTURAS.length} estruturas de gramática mais comuns em conversa.`);
+  if (r.nota.prontos >= 5) l.push(`Prepara bem para ${r.nota.prontos} das ${r.nota.momentos.length} situações de conversa.`);
   const tp = PHRASAL.filter((_, i) => r.phrasal[i].n).length, te = EXPRESSOES.filter((_, i) => r.expressoes[i].n).length;
   if (r.nota.partes.phrasal >= 60) l.push(`Tem ${tp} dos ${PHRASAL.length} phrasal verbs mais úteis.`);
   if (r.nota.partes.expressoes >= 60) l.push(`Tem ${te} das ${EXPRESSOES.length} expressões de conversa conferidas.`);

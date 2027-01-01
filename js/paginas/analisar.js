@@ -14,12 +14,14 @@ function ilustracao() {
   return Uint8Array.from({ length: 2000 }, (_, i) => { const c = 0.97 * Math.exp(-i / 900); return sorte() < c * 0.8 ? 2 : sorte() < c * 0.75 ? 1 : 0; });
 }
 const CHECA = [
+  ['conversa', 'Situações de conversa', 'Se o deck ajuda você a puxar assunto, ganhar tempo, contar algo, opinar e combinar planos.'],
   ['livro', 'Palavras mais usadas', 'Quantas das 100, 500, 1.000, 2.000, 3.000 e 5.000 famílias de palavras mais faladas estão nas suas cartas.'],
   ['pecas', 'Gramática de conversa', 'Tempos verbais, perguntas, condicionais, modais e as estruturas que mais aparecem na vida real.'],
   ['reiniciar', 'Phrasal verbs', 'Os mais comuns em conversa, até quando o objeto fica no meio, como em "turn it off".'],
-  ['conversa', 'Expressões prontas', 'O que se usa para cumprimentar, reagir, pedir, ganhar tempo e dar opinião.'],
+  ['check', 'Expressões prontas', 'O que se usa para cumprimentar, reagir, pedir, ganhar tempo e dar opinião.'],
   ['cartas', 'Assuntos do dia a dia', 'Se as cartas têm palavras para falar de comida, viagem, trabalho, saúde e outros temas.'],
   ['perguntas', 'Detalhes que mudam o sentido', 'Palavras parecidas, sentidos duplos, cartas repetidas, acentos e escrita. Você escolhe o que quer conferir.'],
+  ['busca', 'Pesquisa nas suas cartas', 'Ache qualquer palavra do seu deck e filtre por gramática, phrasal verb, expressão ou assunto.'],
   ['dicas', 'Sugestões para o seu deck', 'O que melhorar primeiro e cartas prontas, com tradução, para baixar e importar no Anki.'],
 ];
 const ETAPAS = [[0, 'Lendo as cartas'], [0.25, 'Procurando as palavras mais usadas'], [0.5, 'Checando gramática e phrasal verbs'], [0.75, 'Procurando expressões'], [0.97, 'Montando seu resultado']];
@@ -30,7 +32,7 @@ export function montar(el) {
   <section class="inicio">
     <div class="inicio-texto entra">
       <h1>Seu deck do Anki prepara você para uma conversa de verdade?</h1>
-      <p class="sub">Envie suas cartas e veja quanto elas cobrem do inglês que as pessoas mais falam, o que está faltando e o que melhorar primeiro. É grátis e sem cadastro.</p>
+      <p class="sub">Veja se suas cartas ajudam você a conversar com conforto e a entender sem sofrer, no dia a dia e também em filmes e séries. O site mostra o que falta e o que melhorar primeiro. É grátis e sem cadastro.</p>
       <div class="solta" id="solta">
         <div class="solta-espera">
           <span class="solta-ic">${icone('cartas')}</span>

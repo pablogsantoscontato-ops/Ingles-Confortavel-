@@ -63,7 +63,7 @@ function capa(p, r, dados) {
   p.linha(String(r.nota.total), cx, cy + 2.5, 'titulo', 30, C.tinta, { align: 'center' }); p.linha('de 100', cx, cy + 8.5, 'texto', 9, C.cinza, { align: 'center' });
   let x = M + 47; for (const v of [...NIVEIS].reverse()) { p.fonte('forte', 9); const w = d.getTextWidth(v.nome) + 7, on = v.id === n.id; p.caixa(x, 57, w, 7, on ? cor : C.fundo, 1.6); p.linha(v.nome, x + 3.5, 61.8, 'forte', 9, on ? C.branco : C.cinza); x += w + 2; }
   p.y = 69; p.texto(n.frase, { x: M + 47, w: W - 47, f: 'titulo', tam: 13.5, depois: 1.5 });
-  p.texto(`Ele cobre ${pctCob(r)}% das palavras ditas em filmes e séries em inglês.`, { x: M + 47, w: W - 47, c: C.cinza, depois: 0 });
+  p.texto(`Ele prepara bem para ${r.nota.prontos} de ${r.nota.momentos.length} situações de conversa e cobre ${pctCob(r)}% das palavras faladas no dia a dia.`, { x: M + 47, w: W - 47, c: C.cinza, depois: 0 });
   // três perguntas
   p.y = Math.max(p.y, 99) + 5;
   const qs = explicarPerguntas(r), gw = (W - 8) / 3, partes = qs.map((q) => [p.quebra(q.p, gw - 9, 'forte', 9.8), p.quebra(q.texto, gw - 9, 'texto', 8.8)]);
@@ -93,13 +93,13 @@ function plano(p, r, dados) {
   const c = r.cartas;
   const fatos = [['Cartas no arquivo', n0(c.total)], ['Cartas analisadas', n0(c.analisadas)], ['Famílias de palavras diferentes', n0(r.vocab.familias)], ['Palavras por carta, em média', r.media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })], ['Cartas com frase (4 palavras ou mais)', `${n0(c.frases)} (${pc((c.frases / c.analisadas) * 100)})`], ['Cartas com uma palavra só', n0(c.soltas)], ['Cartas repetidas', n0(c.repetidas)], ['Cartas sem tradução', r.temTraducao ? n0(c.semTraducao) : 'O arquivo não tem tradução']];
   if (c.semIngles + c.outraLingua) fatos.push(['Cartas puladas por não ter inglês', n0(c.semIngles + c.outraLingua)]);
-  p.sub('Suas cartas', 30); fatos.forEach(([a, b]) => { p.cabe(7.6); p.linha(a, M, p.y + 4.8, 'texto', 10.5, C.cinza); p.linha(b, L - M, p.y + 4.8, 'forte', 10.5, C.tinta, { align: 'right' }); p.y += 7.4; p.fio(); });
+  p.sub('Suas cartas', 30); const cw = (W - 8) / 2; for (let i = 0; i < fatos.length; i += 2) { p.cabe(7.6); fatos.slice(i, i + 2).forEach(([a, b], k) => { const x = M + k * (cw + 8); p.linha(a, x, p.y + 4.8, 'texto', 9.5, C.cinza); p.linha(b, x + cw, p.y + 4.8, 'forte', 9.5, C.tinta, { align: 'right' }); }); p.y += 7.4; p.fio(); }
 }
 
 function corrida(p, palavras) { p.texto(palavras.join(', ') + '.', { tam: 10.5, depois: 4 }); }
 
 function vocabulario(p, r) {
-  const { d } = p; p.secao('Vocabulário', `Seu deck cobre ${pctCob(r)}% das palavras ditas em filmes e séries. Em um estudo, a maioria das pessoas entendeu bem histórias faladas conhecendo 90% das palavras, e os autores sugerem 95% como meta mais segura.`);
+  const { d } = p; p.secao('Vocabulário', `Seu deck cobre ${pctCob(r)}% das palavras faladas no dia a dia. Em um estudo, a maioria das pessoas entendeu bem histórias faladas conhecendo 90% das palavras, e os autores sugerem 95% como meta mais segura.`);
   p.barra(M, p.y, W, r.vocab.cobertura, C.marca, 5); [90, 95].forEach((v, i) => { const x = M + (W * v) / 100; d.setDrawColor(C.tinta); d.setLineWidth(0.5); d.line(x, p.y - 1.2, x, p.y + 6.4); p.linha(`${v}%`, x, p.y + 10.2, 'forte', 8.5, C.cinza, { align: i ? 'left' : 'right' }); }); p.y += 15;
   p.sub('Quanto você tem das mais usadas', 60);
   r.vocab.faixas.forEach((f) => { const s = sinal(f.pct); p.linha(`${n0(f.ate)} mais usadas`, M, p.y + 5, 'texto', 10.5); p.barra(M + 42, p.y + 2.7, 78, f.pct, C[s[0]]); p.linha(`${n0(f.tem)} de ${n0(f.ate)}`, M + 155, p.y + 5, 'texto', 10.5, C.cinza, { align: 'right' }); p.linha(pc(f.pct), L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.y += 8; });
@@ -164,6 +164,10 @@ function temas(p, r) {
   const l = assuntos(r); p.secao('Assuntos do dia a dia', `${l.filter((a) => a.pct >= 70).length} de ${l.length} assuntos têm pelo menos 70% das palavras que o site confere. Começa pelo que está mais fraco. Esta parte não entra na nota.`);
   l.forEach((a) => { const c = sinal(a.pct)[0]; p.cabe(21); p.linha(a.nome, M, p.y + 5, 'forte', 11); p.linha(`${a.tem} de ${a.n} palavras`, L - M, p.y + 5, 'forte', 10, C.tinta, { align: 'right' }); p.barra(M, p.y + 7.6, W, a.pct, C[c]); p.y += 13; p.texto(a.faltam.length ? `Faltam: ${a.faltam.join(', ')}.` : 'Você tem todas.', { tam: 9.8, c: C.cinza, depois: 3.5 }); });
 }
+function momentos(p, r) {
+  p.secao('Em uma conversa de verdade', `Seu deck prepara bem para ${r.nota.prontos} das ${r.nota.momentos.length} situações abaixo. Cada uma junta a gramática, as expressões e os phrasal verbs de que você precisa nessa hora.`);
+  [...r.nota.momentos].sort((a, b) => a.pct - b.pct).forEach((m) => { const s = sinal(m.pct); p.cabe(21); p.linha(m.nome, M, p.y + 5, 'forte', 11); p.linha(`${m.pct}%`, L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.barra(M, p.y + 7.6, W, m.pct, C[s[0]]); p.y += 13; p.texto(m.faltam.length ? `Para melhorar: ${m.faltam.slice(0, 6).join('; ')}.` : m.pct === 100 ? 'Você tem tudo o que o site confere aqui.' : 'Tudo já aparece, mas em poucas cartas. Mais algumas frases ajudam a fixar.', { tam: 9.8, c: C.cinza, depois: 3.5 }); });
+}
 function cartas(p, r, dados) {
   const todas = cartoesSugeridos(r, dados), cs = todas.slice(0, 30); if (!cs.length) return;
   p.secao('Cartas sugeridas para o seu deck', 'Frases escolhidas pelo que falta no seu deck, começando pelas que mais ajudam. No site, você baixa estas e outras já no formato do Anki.');
@@ -172,7 +176,7 @@ function cartas(p, r, dados) {
 function metodo(p) {
   const { d } = p; p.secao('Como ler este relatório');
   [['Como foi feito', 'O site leu todas as cartas, sem amostra e sem inteligência artificial. As listas de palavras e as regras fazem parte do próprio site e rodam no seu aparelho. O arquivo não foi enviado para nenhum lugar.'],
-    ['O que é cobertura', 'De cada 100 palavras ditas em filmes e séries, quantas são de famílias que aparecem no seu deck. Não é o quanto você entende: isso também depende de ouvido, velocidade e prática.'],
+    ['O que é cobertura', 'De cada 100 palavras faladas no dia a dia, quantas são de famílias que aparecem no seu deck. A contagem vem de legendas, que registram a fala. Não é o quanto você entende: isso também depende de ouvido, velocidade e prática.'],
     ['O que não dá para medir', 'O que você já sabe de cor, sua pronúncia, qual sentido da palavra a carta ensina e se a tradução está certa. Gramática, phrasal verbs e expressões são reconhecidos por padrões, e uma frase ou outra pode ser contada a mais ou a menos.'],
     ['Sobre a nota', 'Os pesos são uma escolha do site, não uma medida oficial. O resultado é uma estimativa para ajudar no estudo, não um teste de nível nem um certificado.']].forEach(([t, x]) => { p.sub(t, 24); p.texto(x, { c: C.cinza }); });
   p.sub('Estudos e fontes', 40);
@@ -183,7 +187,7 @@ function metodo(p) {
 export async function montarPDF(r, dados, jsPDF) {
   const p = folha(jsPDF), { d } = p;
   d.setProperties({ title: 'Inglês Confortável: relatório do deck', author: 'Pablo Gonçalves Santos', creator: 'Inglês Confortável' }); d.setLanguage('pt-BR');
-  capa(p, r, dados); plano(p, r, dados); cartas(p, r, dados); vocabulario(p, r); gramatica(p, r); phrasal(p, r, dados); expressoes(p, r, dados); temas(p, r); revisao(p, r, dados); metodo(p);
+  capa(p, r, dados); plano(p, r, dados); momentos(p, r); cartas(p, r, dados); vocabulario(p, r); gramatica(p, r); phrasal(p, r, dados); expressoes(p, r, dados); temas(p, r); revisao(p, r, dados); metodo(p);
   const t = d.getNumberOfPages();
   for (let i = 1; i <= t; i++) { d.setPage(i); d.setDrawColor(C.claro); d.setLineWidth(0.2); d.line(M, A - 14.5, L - M, A - 14.5); p.linha('Inglês Confortável, por Pablo Gonçalves Santos', M, A - 9.5, 'texto', 8.5, C.cinza); p.linha(`Página ${i} de ${t}`, L - M, A - 9.5, 'texto', 8.5, C.cinza, { align: 'right' }); }
   return d;

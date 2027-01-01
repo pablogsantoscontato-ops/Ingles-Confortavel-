@@ -18,6 +18,7 @@ const ETAPAS = [
   ['Procura estruturas, phrasal verbs e expressões', `São ${ESTRUTURAS.length} estruturas de gramática, ${linhas(PHRASAL_TXT)} phrasal verbs e ${linhas(EXPRESSOES_TXT)} expressões, reconhecidos por padrões de palavras, no passado, em perguntas, com outras palavras no meio ou com o objeto separado. Antes de dizer que uma expressão falta, ele procura de novo nas cartas pelas palavras-chave.`],
   ['Olha o contexto', `Cada frase é lida inteira, palavra por palavra e na ordem. É assim que o site separa "I used to work" (costumava) de "I'm used to it" (estou acostumado), ou "I'll call" de "I was called". Ele também confere ${TEMAS.length} assuntos do dia a dia, como comida, viagem e trabalho.`],
   ['Aponta detalhes, se você quiser', 'Cartas repetidas, palavras com mais de um sentido, pares parecidos como "on time" e "in time", acentos do português e escrita do inglês. Você marca o que quer ver.'],
+  ['Vê o que você consegue fazer em uma conversa', 'São dez situações, como puxar assunto, pedir para repetir, contar algo que aconteceu e dar opinião. Cada uma junta a gramática, as expressões e os phrasal verbs que ela pede.'],
   ['Calcula a nota e explica', 'Cada parte vira uma porcentagem, e as quatro viram uma nota. O site mostra o que melhorar na ordem do que mais ajuda e monta cartas prontas com o que falta.'],
 ];
 export function montar(el) {
@@ -28,7 +29,7 @@ export function montar(el) {
   <div class="grade grade-2">
     <section class="card entra"><div class="card-cab"><h2>Como a nota é feita</h2></div>
       <ul class="partes sem-link">${[['Vocabulário', PESOS.vocabulario], ['Gramática', PESOS.gramatica], ['Phrasal verbs', PESOS.phrasal], ['Expressões', PESOS.expressoes]].map(([t, p]) => `<li><div><span class="parte-nome">${t}</span><div class="barra"><div class="barra-valor" style="width:${p}%"></div></div><b>${p}%</b></div></li>`).join('')}</ul>
-      <p class="mini">No vocabulário, as 1.000 palavras mais usadas valem 40% dos pontos, as 1.000 seguintes valem 20%, as outras 1.000 valem 15% e a lista de inglês falado do NGSL vale 25%. Na gramática, conta mais o que mais aparece em conversa. Nos phrasal verbs, os essenciais valem o dobro.</p>
+      <p class="mini">No vocabulário, as 1.000 palavras mais usadas valem 35% dos pontos, as 1.000 seguintes valem 18%, as outras 1.000 valem 12% e a lista de inglês falado do NGSL vale 35%. Na gramática, conta mais o que mais aparece em conversa. Nos phrasal verbs, os essenciais valem o dobro.</p>
       <p class="mini">Os pesos são uma escolha do site, não uma medida oficial. Um deck que cobre menos de 90% das palavras faladas não passa de 74.</p></section>
     <section class="card entra"><div class="card-cab"><h2>O que cada nível quer dizer</h2></div>
       <dl class="niveis">${NIVEIS.map((n, i) => `<div><dt>${n.nome}<small>${i ? `${n.min} a ${NIVEIS[i - 1].min - 1}` : `${n.min} a 100`}</small></dt><dd>${n.frase}</dd></div>`).join('')}</dl></section>

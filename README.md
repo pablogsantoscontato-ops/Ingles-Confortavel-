@@ -1,6 +1,6 @@
 # Inglês Confortável
 
-Site grátis que lê o TXT exportado do Anki e mostra quanto o deck cobre do inglês usado em conversa: palavras mais usadas, gramática, phrasal verbs, expressões e assuntos do dia a dia. Também diz o que melhorar, monta cartas prontas com o que falta e gera um relatório em PDF.
+Site grátis que lê o TXT exportado do Anki e mostra quanto o deck cobre do inglês usado em conversa: palavras mais usadas, gramática, phrasal verbs, expressões, situações de conversa e assuntos do dia a dia. Também diz o que melhorar, monta cartas prontas com o que falta e gera um relatório em PDF.
 
 Se a pessoa quiser, também aponta cartas repetidas, palavras com mais de um sentido, pares parecidos que mudam o sentido, e acentos e escrita em português e inglês.
 

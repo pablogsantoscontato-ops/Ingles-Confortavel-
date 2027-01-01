@@ -49,7 +49,7 @@ test('código HTML vira texto sem efeito', () => {
 });
 test('cartas repetidas contam uma vez e palavrão não vira exemplo', () => {
   const r = analisar('I have to go.\tTenho que ir para casa.\nI have to go!\tTenho que ir.\nWhat the fuck are you doing?\tO que você está fazendo?');
-  assert.equal(r.cartas.repetidas, 1); assert.equal(r.cartas.ofensivas, 1); assert.ok(!JSON.stringify(r).includes('fuck'));
+  assert.equal(r.cartas.repetidas, 1); assert.equal(r.cartas.ofensivas, 1); assert.ok(!JSON.stringify({ ...r, todas: 0 }).includes('fuck'));
 });
 test('20 mil cartas longas em menos de 20 segundos', () => {
   const pal = 'the quick people who have been waiting for a better chance to get up and move on with their work if they could find out what was going on'.split(' ');

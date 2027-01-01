@@ -3,6 +3,7 @@ import { icone } from '../icones.js';
 import { ABAS } from '../rotas.js';
 import { $, $$, esc, num, porc, plural, anel, animarProgresso, contar, copiar, baixar, aviso, vazio, normalizar } from '../ui.js';
 import { resultado, prefs } from '../armazenamento.js';
+import { minhasCartas, abrirCartas } from './cartas.js';
 import { escolhas, ligarEscolhas } from './escolhas.js';
 import { criarBusca, itemSanfona } from '../busca.js';
 import { mapa, legenda, niveisDe } from '../mapa.js';
@@ -25,10 +26,13 @@ function resumo(el, r) {
   <section class="card veredito entra n-${n.id}">
     ${anel({ pct: r.nota.total, tam: 168, esp: 13, cls: 'anel-nota', cor: `var(--${{ otimo: 'verde', bom: 'marca', construcao: 'amarelo', inicio: 'vermelho' }[n.id]})`, conteudo: `<b class="anel-num" id="nota">${r.nota.total}</b><small>de 100</small>` })}
     <div><ol class="escala" aria-label="Nível do deck: ${n.nome}">${[...NIVEIS].reverse().map((x) => `<li class="${x.id === n.id ? 'aqui' : ''}"${x.id === n.id ? ' aria-current="true"' : ''}>${x.nome}</li>`).join('')}</ol><h2 class="veredito-frase">${n.frase}</h2>
-      <p>Seu deck cobre <b>${pctCob(r)}%</b> das palavras ditas em filmes e séries em inglês.${pr[0] ? ` O que mais ajuda agora: <b>${esc(pr[0].titulo.charAt(0).toLowerCase() + pr[0].titulo.slice(1))}</b>.` : ' Não há nada urgente para mudar.'}</p>
+      <p>Ele prepara bem para <b>${r.nota.prontos} de ${r.nota.momentos.length}</b> situações de conversa e cobre <b>${pctCob(r)}%</b> das palavras faladas no dia a dia.${pr[0] ? ` O que mais ajuda agora: <b>${esc(pr[0].titulo.charAt(0).toLowerCase() + pr[0].titulo.slice(1))}</b>.` : ' Não há nada urgente para mudar.'}</p>
       <div class="veredito-acoes"><button type="button" class="btn btn-primario" data-pdf>${icone('download')} Baixar relatório em PDF</button><a class="btn btn-sec" href="#melhorar">Ver o que melhorar</a></div></div>
   </section>
   <ul class="perguntas3">${explicarPerguntas(r).map((q) => `<li class="card entra"><h3>${q.p}</h3><p class="resposta ${RESPOSTA[q.s][0]}">${RESPOSTA[q.s][1]}</p><p class="mini">${q.texto}</p></li>`).join('')}</ul>
+  <section class="card entra"><div class="card-cab"><h2>Em uma conversa de verdade, seu deck ajuda você a</h2></div>
+    <ul class="partes largas">${[...r.nota.momentos].sort((a, b) => a.pct - b.pct).map((m) => { const s = sinal(m.pct); return `<li><a href="#${m.aba}"><span class="parte-nome">${m.nome}</span>${barra(m.pct, s[0])}<b>${m.pct}%</b>${pilula(s)}${icone('dir')}</a></li>`; }).join('')}</ul>
+    <p class="nota-rodape">Junta a gramática, as expressões e os phrasal verbs que cada situação pede. Começa pelo que está mais fraco.</p></section>
   <section class="card dois entra"><div><h2>Pontos fortes</h2>${pf.length ? `<ul class="fortes">${pf.map((t) => `<li>${icone('check')}<span>${t}</span></li>`).join('')}</ul>` : '<p class="mini">Ainda não há um ponto forte claro. As cartas que faltam ao lado são um bom começo.</p>'}</div>
     <div><h2>Onde precisa melhorar</h2>${pr.length ? `<ul class="fracos">${pr.slice(0, 4).map((p) => `<li>${icone('alvo')}<span>${p.aba ? `<a href="#${p.aba}">${esc(p.titulo)}</a>` : esc(p.titulo)}</span></li>`).join('')}</ul>` : '<p class="mini">Nada urgente. Continue revisando.</p>'}</div></section>
   <section class="card entra"><div class="card-cab"><h2>Como está cada parte</h2></div>
@@ -53,8 +57,8 @@ const LOTES = [[0, 500, 'Até 500'], [500, 1000, '501 a 1.000'], [1000, 2000, '1
 function vocabulario(el, r) {
   const cob = r.vocab.cobertura, usos = new Map(r.vocab.tem), falado = new Set(fonte(r, 'falado').faltam.map(familiaDe)), umaVez = r.vocab.tem.filter(([, n]) => n === 1).map(([k]) => k);
   el.innerHTML = `
-  <section class="card cobre entra"><div><p class="grande-num"><b>${pctCob(r)}%</b></p><h2>das palavras ditas em filmes e séries estão no seu deck</h2>
-      <p class="mini">Uma palavra muito comum, como "you", pesa mais que uma rara. Por isso poucas palavras já cobrem bastante.</p></div>
+  <section class="card cobre entra"><div><p class="grande-num"><b>${pctCob(r)}%</b></p><h2>das palavras faladas no dia a dia estão no seu deck</h2>
+      <p class="mini">Uma palavra muito comum, como "you", pesa mais que uma rara. Por isso poucas palavras já cobrem bastante. A contagem vem de milhões de falas de legendas.</p></div>
     <div class="regua" role="img" aria-label="${pctCob(r)}% de cobertura. Referências: 90% e 95%.">${barra(cob)}<i style="left:90%"><span>90%</span></i><i style="left:95%"><span>95%</span></i></div>
     <p class="mini">Em um estudo, a maioria das pessoas entendeu bem histórias faladas conhecendo 90% das palavras, e os autores sugerem 95% como meta mais segura. Isso pede de 2.000 a 3.000 famílias. <a href="#fontes">Ver os estudos</a>.</p></section>
   <section class="card entra"><div class="card-cab"><h2>Quanto você tem das mais usadas</h2></div>
@@ -89,11 +93,12 @@ function vocabulario(el, r) {
 }
 
 /* ---------- Gramática, phrasal verbs e expressões: a mesma lista com filtros ---------- */
-function exemplos(caixa, achados, sug) {
+function exemplos(caixa, achados, sug, filtro) {
   const add = (tag, cls, txt, lang) => { const x = document.createElement(tag); if (cls) x.className = cls; if (lang) x.lang = lang; x.textContent = txt; caixa.appendChild(x); return x; };
   if (achados.ex.length) {
     add('h4', '', 'Nas suas cartas'); const ul = document.createElement('ul'); ul.className = 'exs';
     achados.ex.forEach(([en, pt]) => { const li = document.createElement('li'), b = document.createElement('span'); b.lang = 'en'; b.textContent = en; li.appendChild(b); if (pt) { const s = document.createElement('small'); s.textContent = pt; li.appendChild(s); } ul.appendChild(li); }); caixa.appendChild(ul);
+    if (filtro && achados.n > achados.ex.length) { const b = add('button', 'btn btn-sec btn-peq ver-todas', `Ver as ${num(achados.n)} cartas`); b.type = 'button'; b.addEventListener('click', () => abrirCartas(filtro)); }
   }
   if (achados.perto) {
     add('h4', '', 'Parecida no seu deck'); const p = add('p', 'perto', achados.perto[0]); p.lang = 'en'; add('p', 'mini', 'Ela usa as mesmas palavras, mas não a expressão. Se para você o sentido é o mesmo, pode ignorar esta falta.');
@@ -108,26 +113,26 @@ const ESTADOS = { falta: ['vermelho', 'Falta'], pouco: ['amarelo', 'Pouco'], ok:
 function lista(el, itens, { categorias, placeholder }) {
   const ordem = itens.map((x, i) => [x, i]).sort((a, b) => a[0].ordem - b[0].ordem || a[1] - b[1]).map(([x]) => x);
   criarBusca(el, { itens: ordem, categorias, porPagina: 20, placeholder, textoDe: (x) => normalizar(x.busca),
-    renderItem: (x) => itemSanfona({ id: x.id, titulo: x.titulo, termos: [], rotuloCat: x.n ? plural(x.n, 'carta', 'cartas') : 'Falta', corCat: ESTADOS[x.cat][0], corpo: (box) => { const p = document.createElement('p'); p.textContent = x.uso; box.appendChild(p); exemplos(box, x.achados, x.sug); } }) });
+    renderItem: (x) => itemSanfona({ id: x.id, titulo: x.titulo, termos: [], rotuloCat: x.n ? plural(x.n, 'carta', 'cartas') : 'Falta', corCat: ESTADOS[x.cat][0], corpo: (box) => { const p = document.createElement('p'); p.textContent = x.uso; box.appendChild(p); exemplos(box, x.achados, x.sug, x.filtro); } }) });
 }
 const cabLista = (titulo, grande, texto) => `<section class="card cab-lista entra"><p class="grande-num"><b>${grande}</b></p><div><h2>${titulo}</h2><p class="mini">${texto}</p></div></section><div id="lista"></div>`;
 
 function gramatica(el, r) {
   const g = Object.fromEntries(GRUPOS);
-  const itens = ESTRUTURAS.map((e, i) => { const a = r.gramatica[i], cat = !a.n ? 'falta' : a.n < ALVO_CARTAS[e.peso] ? 'pouco' : 'ok'; return { id: e.id, titulo: e.nome, uso: `${e.uso} ${e.peso === 3 ? 'Essencial em conversa.' : e.peso === 2 ? 'Importante em conversa.' : 'Bom para ir além.'}`, n: a.n, achados: a, sug: [e.ex, e.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat] * 10 - e.peso, grupo: e.grupo, busca: `${e.nome} ${e.uso} ${g[e.grupo]} ${e.ex}` }; });
+  const itens = ESTRUTURAS.map((e, i) => { const a = r.gramatica[i], cat = !a.n ? 'falta' : a.n < ALVO_CARTAS[e.peso] ? 'pouco' : 'ok'; return { id: e.id, filtro: { g: i }, titulo: e.nome, uso: `${e.uso} ${e.peso === 3 ? 'Essencial em conversa.' : e.peso === 2 ? 'Importante em conversa.' : 'Bom para ir além.'}`, n: a.n, achados: a, sug: [e.ex, e.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat] * 10 - e.peso, grupo: e.grupo, busca: `${e.nome} ${e.uso} ${g[e.grupo]} ${e.ex}` }; });
   el.innerHTML = cabLista('das estruturas mais usadas em conversa aparecem no seu deck', `${r.nota.presentes} de ${ESTRUTURAS.length}`, `${plural(r.nota.firmes, 'está bem coberta', 'estão bem cobertas')}, com cartas suficientes para praticar. O site reconhece as estruturas por padrões de palavras, então uma ou outra frase pode ser contada a mais ou a menos.`)
     .replace('<div id="lista">', `<section class="card entra"><div class="card-cab"><h2>Por assunto</h2></div><ul class="partes sem-link">${GRUPOS.map(([id, nome]) => { const l = itens.filter((x) => x.grupo === id), v = (l.reduce((s, x) => s + { falta: 0, pouco: 0.5, ok: 1 }[x.cat], 0) / l.length) * 100; return `<li><div><span class="parte-nome">${nome}</span>${barra(v, sinal(v)[0])}<b>${l.filter((x) => x.n).length} de ${l.length}</b></div></li>`; }).join('')}</ul></section><div id="lista">`);
   lista($('#lista', el), itens, { placeholder: 'Pesquise uma estrutura (ex.: condicional)', categorias: [['falta', 'Faltam'], ['pouco', 'Poucas cartas'], ['ok', 'Bem cobertas']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
 }
 function phrasal(el, r) {
-  const itens = PHRASAL.map((p, i) => { const a = r.phrasal[i], cat = a.n ? 'ok' : p.nivel === 1 ? 'falta' : 'pouco'; return { id: `p${i}`, titulo: p.nome, uso: `${p.sig.charAt(0).toUpperCase()}${p.sig.slice(1)}. ${p.sep ? 'O objeto pode ficar no meio.' : ''}`, n: a.n, achados: a, sug: [p.ex, p.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat], busca: `${p.nome} ${p.sig} ${p.ex}` }; });
+  const itens = PHRASAL.map((p, i) => { const a = r.phrasal[i], cat = a.n ? 'ok' : p.nivel === 1 ? 'falta' : 'pouco'; return { id: `p${i}`, filtro: { p: i }, titulo: p.nome, uso: `${p.sig.charAt(0).toUpperCase()}${p.sig.slice(1)}. ${p.sep ? 'O objeto pode ficar no meio.' : ''}`, n: a.n, achados: a, sug: [p.ex, p.pt], cat, ordem: { falta: 0, pouco: 1, ok: 2 }[cat], busca: `${p.nome} ${p.sig} ${p.ex}` }; });
   const tem = itens.filter((x) => x.n).length;
   el.innerHTML = cabLista('dos phrasal verbs mais úteis em conversa estão no seu deck', `${tem} de ${PHRASAL.length}`, `Dos essenciais, você tem ${r.nota.essenciaisPhr}%. Um phrasal verb pode ter mais de um sentido: o site confere se ele aparece, não qual sentido a carta ensina.`);
   lista($('#lista', el), itens, { placeholder: 'Pesquise em inglês ou português (ex.: desistir)', categorias: [['falta', 'Essenciais que faltam'], ['pouco', 'Outros que faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
 }
 function expressoes(el, r) {
   const s = Object.fromEntries(SITUACOES);
-  const itens = EXPRESSOES.map((e, i) => { const a = r.expressoes[i]; return { id: `e${i}`, titulo: e.en, uso: `${e.pt}${e.variacoes.length > 1 ? ` Também vale: ${e.nome.slice(1, 4).join('; ')}.` : ''}`, n: a.n, achados: a, cat: a.n ? 'ok' : 'falta', ordem: a.n ? 1 : 0, sit: e.sit, busca: `${e.nome.join(' ')} ${e.pt} ${s[e.sit]}` }; });
+  const itens = EXPRESSOES.map((e, i) => { const a = r.expressoes[i]; return { id: `e${i}`, filtro: { x: i }, titulo: e.en, uso: `${e.pt}${e.variacoes.length > 1 ? ` Também vale: ${e.nome.slice(1, 4).join('; ')}.` : ''}`, n: a.n, achados: a, cat: a.n ? 'ok' : 'falta', ordem: a.n ? 1 : 0, sit: e.sit, busca: `${e.nome.join(' ')} ${e.pt} ${s[e.sit]}` }; });
   el.innerHTML = cabLista('expressões e combinações comuns aparecem no seu deck', `${itens.filter((x) => x.n).length} de ${itens.length}`, 'São frases prontas e palavras que costumam andar juntas, como "make a decision". O site acha também com outras palavras no meio, em outro tempo ou com outra pessoa: "Do you need any help?" conta como "Do you need help".')
     .replace('<div id="lista">', `<section class="card entra"><div class="card-cab"><h2>Por situação</h2></div><ul class="partes sem-link">${SITUACOES.map(([id, nome]) => { const l = itens.filter((x) => x.sit === id), t = l.filter((x) => x.n).length, v = (t / l.length) * 100; return `<li><div><span class="parte-nome">${nome}</span>${barra(v, sinal(v)[0])}<b>${t} de ${l.length}</b></div></li>`; }).join('')}</ul></section><div id="lista">`);
   lista($('#lista', el), itens, { placeholder: 'Pesquise uma expressão', categorias: [['falta', 'Faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
@@ -221,7 +226,7 @@ function melhorar(el, r) {
   desenhar();
 }
 
-const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, assuntos, revisar, melhorar };
+const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, assuntos, 'minhas-cartas': minhasCartas, revisar, melhorar };
 async function pdf(botao, r) {
   if (botao.disabled) return; botao.disabled = true; const antes = botao.innerHTML; botao.innerHTML = `${icone('reiniciar', 'girando')} Preparando o PDF`;
   try { const m = await import('../pdf/relatorio.js'); const { blob, nome } = await m.gerarPDF(r, { ...DADOS, prefs: prefs() }); baixar(nome, blob); aviso('Relatório baixado'); } catch (e) { console.error(e); aviso('Não foi possível gerar o PDF. Recarregue a página e tente de novo.', 'erro', 5000); }
@@ -241,7 +246,7 @@ export function montar(el, rota) {
   trocar = (aba, rolar) => {
     desenho?.parar(); desenho = null;
     $$('[data-aba]', el).forEach((a) => { const on = a.dataset.aba === aba; a.classList.toggle('ativo', on); if (on) { a.setAttribute('aria-current', 'page'); const n = a.parentElement; n.scrollLeft = a.offsetLeft - n.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute('aria-current'); });
-    const alvo = $('#aba', el); alvo.replaceChildren(); DESENHO[aba](alvo, r); animarProgresso(alvo);
+    const alvo = $('#aba', el); alvo.replaceChildren(); alvo.dataset.aba = aba; DESENHO[aba](alvo, r); animarProgresso(alvo);
     if (rolar) { const y = $('.abas', el).getBoundingClientRect().top + scrollY - 70; if (scrollY > y) scrollTo({ top: y, behavior: 'instant' }); }
   };
   trocar(rota.aba);
