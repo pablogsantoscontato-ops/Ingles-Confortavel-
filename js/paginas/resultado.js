@@ -30,7 +30,7 @@ function resumo(el, r) {
     ${anel({ pct: r.nota.total, tam: 168, esp: 13, cls: 'anel-nota', cor: `var(--${{ otimo: 'verde', bom: 'marca', construcao: 'amarelo', inicio: 'vermelho' }[n.id]})`, conteudo: `<b class="anel-num" id="nota">${r.nota.total}</b><small>de 100</small>` })}
     <div><ol class="escala" aria-label="Nível do deck: ${n.nome}">${[...NIVEIS].reverse().map((x) => `<li class="${x.id === n.id ? 'aqui' : ''}"${x.id === n.id ? ' aria-current="true"' : ''}>${x.nome}</li>`).join('')}</ol><h2 class="veredito-frase">${n.frase}</h2>
       <p>Ele prepara bem para <b>${r.nota.prontos} de ${r.nota.momentos.length}</b> situações de conversa e cobre <b>${pctCob(r)}%</b> das palavras faladas no dia a dia.${pr[0] ? ` O que mais ajuda agora: <b>${esc(pr[0].titulo.charAt(0).toLowerCase() + pr[0].titulo.slice(1))}</b>.` : ' Não há nada urgente para mudar.'}</p>
-      <div class="veredito-acoes"><button type="button" class="btn btn-primario" data-pdf>${icone('download')} Baixar relatório em PDF</button><a class="btn btn-sec" href="#melhorar">Ver o que melhorar</a></div></div>
+      <div class="veredito-acoes"><button type="button" class="btn btn-primario" data-pdf>${icone('download')} Baixar relatório em PDF</button><button type="button" class="btn btn-sec" data-pdf="melhorias">${icone('alvo')} Baixar só as melhorias</button><a class="btn btn-fantasma" href="#melhorar">Ver o que melhorar</a></div></div>
   </section>
   <ul class="perguntas3">${explicarPerguntas(r).map((q) => `<li class="card entra"><h3>${q.p}</h3><p class="resposta ${RESPOSTA[q.s][0]}">${RESPOSTA[q.s][1]}</p><p class="mini">${q.texto}</p></li>`).join('')}</ul>
   <section class="card entra"><div class="card-cab"><h2>Em uma conversa de verdade, seu deck ajuda você a</h2></div>
@@ -229,6 +229,7 @@ function melhorar(el, r) {
   let qtd = Math.min(20, cs.length);
   el.innerHTML = `
   <section class="card entra"><div class="card-cab"><h2>${pr.length ? 'O que fazer, começando pelo que mais ajuda' : 'Nada urgente para mudar'}</h2></div>
+    <div class="pdf-melhorias"><p>Leve tudo em um PDF: o plano e a lista completa do que falta, com exemplos e traduções.</p><button type="button" class="btn btn-primario" data-pdf="melhorias">${icone('download')} Baixar melhorias em PDF</button></div>
     ${pr.length ? `<ol class="passos plano">${pr.map((p) => `<li><b>${esc(p.titulo)}</b><span>${esc(p.texto)}</span>${p.aba ? `<a href="#${p.aba}">Ver a lista</a>` : ''}</li>`).join('')}</ol>` : '<p>Seu deck já cobre bem o que mais se usa em conversa. Continue revisando e acrescente frases do que você ouve e lê.</p>'}</section>
   ${cs.length ? `<section class="card entra"><div class="card-cab"><h2>Cartas prontas com o que falta</h2></div>
     <p class="mini">Frases curtas escolhidas para o seu deck: cada uma traz palavras, estruturas ou phrasal verbs que faltam nele, começando pelo que mais ajuda. Inglês na frente, português no verso.</p>
@@ -251,7 +252,7 @@ function melhorar(el, r) {
 const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, assuntos, 'minhas-cartas': minhasCartas, revisar, melhorar };
 async function pdf(botao, r) {
   if (botao.disabled) return; botao.disabled = true; const antes = botao.innerHTML; botao.innerHTML = `${icone('reiniciar', 'girando')} Preparando o PDF`;
-  try { const m = await import('../pdf/relatorio.js'); const { blob, nome } = await m.gerarPDF(r, { ...DADOS, prefs: prefs() }); baixar(nome, blob); aviso('Relatório baixado'); } catch (e) { console.error(e); aviso('Não foi possível gerar o PDF. Recarregue a página e tente de novo.', 'erro', 5000); }
+  try { const m = await import('../pdf/relatorio.js'); const { blob, nome } = await m.gerarPDF(r, { ...DADOS, prefs: prefs() }, botao.dataset.pdf === 'melhorias'); baixar(nome, blob); aviso('Relatório baixado'); } catch (e) { console.error(e); aviso('Não foi possível gerar o PDF. Recarregue a página e tente de novo.', 'erro', 5000); }
   botao.disabled = false; botao.innerHTML = antes;
 }
 
