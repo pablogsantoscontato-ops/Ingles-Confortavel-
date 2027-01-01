@@ -3,9 +3,9 @@ import * as F from './fontes.js';
 import { ESTRUTURAS, GRUPOS } from '../dados/gramatica.js';
 import { SITUACOES } from '../dados/expressoes.js';
 import { PALAVRAS } from '../analise/texto.js';
-import { ALVO_CARTAS } from '../analise/motor.js';
+import { ALVO_CARTAS, PARECIDAS, SENTIDOS } from '../analise/motor.js';
 import { NIVEIS, PESOS } from '../analise/nota.js';
-import { PARTES, RESPOSTA, sinal, nivelDe, pctCob, explicarPerguntas, prioridades, cartoesSugeridos, pontosFortes, assuntos } from '../analise/veredito.js';
+import { PARTES, RESPOSTA, sinal, nivelDe, pctCob, explicarPerguntas, prioridades, cartoesSugeridos, pontosFortes, assuntos, LISTAS, fonte } from '../analise/veredito.js';
 
 const SITE = 'https://pablogsantoscontato-ops.github.io/Ingles-Confortavel-/';
 const C = { tinta: '#14171C', cinza: '#525A66', claro: '#DDE1E8', fundo: '#F3F5F9', marca: '#1F4FD8', marcaClara: '#E7EDFD', verde: '#167347', amarelo: '#8A5A0E', vermelho: '#B3423A', azulMedio: '#9DB4F0', branco: '#FFFFFF' };
@@ -104,13 +104,17 @@ function vocabulario(p, r) {
   p.sub('Quanto você tem das mais usadas', 60);
   r.vocab.faixas.forEach((f) => { const s = sinal(f.pct); p.linha(`${n0(f.ate)} mais usadas`, M, p.y + 5, 'texto', 10.5); p.barra(M + 42, p.y + 2.7, 78, f.pct, C[s[0]]); p.linha(`${n0(f.tem)} de ${n0(f.ate)}`, M + 155, p.y + 5, 'texto', 10.5, C.cinza, { align: 'right' }); p.linha(pc(f.pct), L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.y += 8; });
   p.y += 1; p.texto('Cada família conta uma vez: "go, goes, went, gone, going" é uma só.', { tam: 9.5, c: C.cinza });
+  p.sub('Conferido com listas de pesquisadores', 64);
+  LISTAS.forEach(([id, t]) => { const f = fonte(r, id); p.linha(t, M, p.y + 5, 'texto', 10.5); p.barra(M + 68, p.y + 2.7, 58, f.pct, C[sinal(f.pct)[0]]); p.linha(`${n0(f.tem)} de ${n0(f.n)}`, M + 155, p.y + 5, 'texto', 10.5, C.cinza, { align: 'right' }); p.linha(pc(f.pct), L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.y += 8; });
+  p.y += 1; p.texto('O NGSL foi feito a partir do Cambridge English Corpus. Os níveis A1 a B2 vêm do CEFR-J e mostram as palavras do deck, não o seu nível de inglês.', { tam: 9.5, c: C.cinza });
   // mapa: um quadrinho por família
   const nv = new Uint8Array(3000); r.vocab.tem.forEach(([k, q]) => { nv[k] = q >= 3 ? 2 : 1; });
   const col = 100, q = W / col; p.sub('Mapa das 3.000 palavras mais usadas', 78);
   [[C.marca, 'Em 3 cartas ou mais'], [C.azulMedio, 'Em 1 ou 2 cartas'], [C.claro, `Falta (${n0(r.vocab.faltam.length)})`]].forEach(([c, t], i) => { d.setFillColor(c); d.rect(M + i * 46, p.y, 3, 3, 'F'); p.linha(t, M + 4.5 + i * 46, p.y + 2.7, 'texto', 9, C.cinza); }); p.y += 6.5;
   ['As 1.000 mais usadas', 'De 1.001 a 2.000', 'De 2.001 a 3.000'].forEach((t, b) => { p.linha(t, M, p.y + 2.4, 'forte', 8.5, C.cinza); p.y += 4; for (let i = 0; i < 1000; i++) { d.setFillColor([C.claro, C.azulMedio, C.marca][nv[b * 1000 + i]]); d.rect(M + (i % col) * q, p.y + Math.floor(i / col) * q, q * 0.8, q * 0.8, 'F'); } p.y += 10 * q + 3; });
   const grupos = [[0, 1000, 'Faltam entre as 1.000 mais usadas'], [1000, 2000, 'Faltam entre 1.001 e 2.000'], [2000, 3000, 'Faltam entre 2.001 e 3.000']];
-  for (const [a, b, t] of grupos) { const l = r.vocab.faltam.filter((k) => k >= a && k < b); if (!l.length) continue; const max = a ? 80 : 200; p.sub(`${t} (${n0(l.length)})`, 26); corrida(p, l.slice(0, max).map((k) => PALAVRAS[k].w)); if (l.length > max) { p.y -= 2; p.texto(`Aqui estão as ${max} mais usadas desta faixa. A lista completa está no site.`, { tam: 9.5, c: C.cinza }); } }
+  const ff = fonte(r, 'falado').faltam; if (ff.length) { p.sub(`Comece por estas: faltam na lista de inglês falado (${n0(ff.length)})`, 26); corrida(p, ff.slice(0, 150)); if (ff.length > 150) { p.y -= 2; p.texto('Aqui estão as 150 mais usadas em conversa. O site marca todas com um ponto azul.', { tam: 9.5, c: C.cinza }); } }
+  for (const [a, b, t] of grupos) { const l = r.vocab.faltam.filter((k) => k >= a && k < b); if (!l.length) continue; const max = a ? 80 : 150; p.sub(`${t} (${n0(l.length)})`, 26); corrida(p, l.slice(0, max).map((k) => PALAVRAS[k].w)); if (l.length > max) { p.y -= 2; p.texto(`Aqui estão as ${max} mais usadas desta faixa. A lista completa está no site.`, { tam: 9.5, c: C.cinza }); } }
 }
 
 /** Linha com título, detalhe embaixo e etiqueta à direita. */
@@ -141,10 +145,20 @@ function phrasal(p, r, { PHRASAL }) {
 }
 function expressoes(p, r, { EXPRESSOES }) {
   const tot = r.expressoes.filter((x) => x.n).length;
-  p.secao('Expressões de conversa', `${tot} de ${EXPRESSOES.length} expressões comuns aparecem no seu deck. São frases que a pessoa fala inteiras, sem montar palavra por palavra.`);
+  p.secao('Expressões de conversa', `${tot} de ${EXPRESSOES.length} expressões comuns aparecem no seu deck. São frases prontas e palavras que costumam andar juntas, como "make a decision".`);
   for (const [id, nome] of SITUACOES) { const l = EXPRESSOES.map((e, i) => [e, r.expressoes[i].n]).filter(([e]) => e.sit === id), falta = l.filter((x) => !x[1]), tem = l.length - falta.length, v = (tem / l.length) * 100;
     p.cabe(20); p.linha(nome, M, p.y + 5, 'forte', 11); p.linha(`${tem} de ${l.length}`, L - M, p.y + 5, 'forte', 10.5, C.tinta, { align: 'right' }); p.barra(M, p.y + 7.6, W, v, C[sinal(v)[0]]); p.y += 13;
     p.texto(falta.length ? `Faltam: ${falta.map(([e]) => `${e.en.replace(/[?!.]+$/, (m) => (m === '?' || m === '!' ? m : ''))} (${e.pt.replace(/\.$/, '')})`).join('; ')}.` : 'Você tem todas as desta situação.', { tam: 9.8, c: C.cinza, depois: 4 }); }
+}
+/** Só o que a pessoa escolheu conferir. */
+function revisao(p, r, { prefs: pf = {} }) {
+  const on = (k) => pf[k] !== false; if (!['repetidas', 'escrita', 'parecidas', 'sentidos'].some(on)) return;
+  const v = r.revisar; p.secao('Revisão das cartas', 'Avisos para você conferir carta por carta. Esta parte não entra na nota.');
+  const linhas = (t, l) => { if (!l.length) return; p.cabe(16); p.texto(t, { f: 'forte', depois: 0.5 }); l.forEach((x) => p.texto(x, { tam: 9.5, c: C.cinza, depois: 0.8 })); p.y += 2.5; };
+  if (on('repetidas')) { const iguais = r.cartas.repetidas - v.nOutra; p.sub('Cartas repetidas', 24); if (!iguais && !v.nOutra && !v.nQuase) p.texto('Nenhuma carta repetida.', { c: C.cinza }); linhas(`Iguais: ${iguais}`, iguais ? r.repetidos.slice(0, 12) : []); linhas(`Mesma frente, tradução diferente: ${v.nOutra}`, v.outra.slice(0, 10).map(([a, b, c]) => `${a} (${b} / ${c})`)); linhas(`Quase iguais no inglês: ${v.nQuase}`, v.quase.slice(0, 10).map(([a, b]) => `${a} / ${b}`)); }
+  if (on('escrita')) { p.sub('Acentos e escrita', 24); if (!v.portugues.length && !v.ingles.length) p.texto('Nenhum problema de acento ou escrita encontrado.', { c: C.cinza }); [['Português', v.portugues], ['Inglês', v.ingles]].forEach(([t, l]) => linhas(t, l.length ? [l.slice(0, 40).map((x) => `"${x.de}" no lugar de "${x.para}" (${pl(x.n, 'carta', 'cartas')})`).join('; ') + '.'] : [])); }
+  if (on('parecidas')) { const l = PARECIDAS.map((q, i) => [q, r.parecidas[i].map((x) => x.n)]), m = l.filter(([, n]) => n.some(Boolean) && n.some((x) => !x)); p.sub('Parecidas, mas com outro sentido', 24); p.texto(`Seu deck mostra a diferença em ${l.filter(([, n]) => n.every(Boolean)).length} de ${l.length} casos.${m.length ? ' Estes têm só um dos lados, e falta:' : ''}`, { c: C.cinza }); duasColunas(p, m.slice(0, 30).flatMap(([q, n]) => q.lados.filter((_, j) => !n[j]))); p.y += 3; }
+  if (on('sentidos') && r.temTraducao) { const l = SENTIDOS.map((s, i) => [s, r.sentidos[i]]).filter(([, a]) => a.n), f = l.flatMap(([s, a]) => s.sentidos.filter((_, j) => !a.tem[j]).map((x) => ({ nome: s.w, sig: x.nome, ex: x.ex, pt: x.pt }))); p.sub('Palavras com mais de um sentido', 24); p.texto(f.length ? `Estas palavras já estão no seu deck, mas falta um sentido comum delas (${f.length}).` : 'Nenhum sentido comum faltando nas palavras conferidas.', { c: C.cinza }); duasColunas(p, f.slice(0, 40)); }
 }
 function temas(p, r) {
   const l = assuntos(r); p.secao('Assuntos do dia a dia', `${l.filter((a) => a.pct >= 70).length} de ${l.length} assuntos têm pelo menos 70% das palavras que o site confere. Começa pelo que está mais fraco. Esta parte não entra na nota.`);
@@ -162,14 +176,14 @@ function metodo(p) {
     ['O que não dá para medir', 'O que você já sabe de cor, sua pronúncia, qual sentido da palavra a carta ensina e se a tradução está certa. Gramática, phrasal verbs e expressões são reconhecidos por padrões, e uma frase ou outra pode ser contada a mais ou a menos.'],
     ['Sobre a nota', 'Os pesos são uma escolha do site, não uma medida oficial. O resultado é uma estimativa para ajudar no estudo, não um teste de nível nem um certificado.']].forEach(([t, x]) => { p.sub(t, 24); p.texto(x, { c: C.cinza }); });
   p.sub('Estudos e fontes', 40);
-  [['van Zeeland e Schmitt (2013), Applied Linguistics: cobertura de palavras e compreensão ao ouvir.', 'https://doi.org/10.1093/applin/ams074'], ['Webb e Rodgers (2009), Applied Linguistics: as 3.000 famílias mais usadas e nomes próprios cobriram 95,76% das palavras de 318 filmes.', 'https://doi.org/10.1093/applin/amp010'], ['Lista de palavras: FrequencyWords, de Hermit Dave, a partir do OpenSubtitles 2018 (CC BY-SA 4.0).', 'https://github.com/hermitdave/FrequencyWords']].forEach(([t, u]) => { p.texto(t, { tam: 9.8, depois: 0 }); p.cabe(6); p.fonte('texto', 9.3, C.marca); d.textWithLink(u, M, p.y + 3.4, { url: u }); p.y += 7.5; });
+  [['van Zeeland e Schmitt (2013), Applied Linguistics: cobertura de palavras e compreensão ao ouvir.', 'https://doi.org/10.1093/applin/ams074'], ['Webb e Rodgers (2009), Applied Linguistics: as 3.000 famílias mais usadas e nomes próprios cobriram 95,76% das palavras de 318 filmes.', 'https://doi.org/10.1093/applin/amp010'], ['Browne, Culligan e Phillips (2013), New General Service List e NGSL-Spoken, versão 1.2 (CC BY-SA 4.0).', 'https://www.newgeneralservicelist.com'], ['Tono, CEFR-J Wordlist 1.5, Tokyo University of Foreign Studies: níveis A1 a B2.', 'https://www.cefr-j.org'], ['Liu (2011) e Garnier e Schmitt (2015): os phrasal verbs mais frequentes, com dados do COCA, de inglês americano.', 'https://doi.org/10.1177/1362168814559798'], ['Lista de palavras: FrequencyWords, de Hermit Dave, a partir do OpenSubtitles 2018 (CC BY-SA 4.0).', 'https://github.com/hermitdave/FrequencyWords']].forEach(([t, u]) => { p.texto(t, { tam: 9.8, depois: 0 }); p.cabe(6); p.fonte('texto', 9.3, C.marca); d.textWithLink(u, M, p.y + 3.4, { url: u }); p.y += 7.5; });
   p.cabe(30); p.y += 3; p.caixa(M, p.y, W, 24, C.marcaClara); p.linha('Criado por Pablo Gonçalves Santos', M + 6, p.y + 9, 'titulo', 13, C.marca); p.linha('Com a ajuda do Claude. O site e este relatório são grátis.', M + 6, p.y + 15, 'texto', 10); p.fonte('texto', 9.3, C.marca); d.textWithLink(SITE, M + 6, p.y + 20, { url: SITE });
 }
 
 export async function montarPDF(r, dados, jsPDF) {
   const p = folha(jsPDF), { d } = p;
   d.setProperties({ title: 'Inglês Confortável: relatório do deck', author: 'Pablo Gonçalves Santos', creator: 'Inglês Confortável' }); d.setLanguage('pt-BR');
-  capa(p, r, dados); plano(p, r, dados); cartas(p, r, dados); vocabulario(p, r); gramatica(p, r); phrasal(p, r, dados); expressoes(p, r, dados); temas(p, r); metodo(p);
+  capa(p, r, dados); plano(p, r, dados); cartas(p, r, dados); vocabulario(p, r); gramatica(p, r); phrasal(p, r, dados); expressoes(p, r, dados); temas(p, r); revisao(p, r, dados); metodo(p);
   const t = d.getNumberOfPages();
   for (let i = 1; i <= t; i++) { d.setPage(i); d.setDrawColor(C.claro); d.setLineWidth(0.2); d.line(M, A - 14.5, L - M, A - 14.5); p.linha('Inglês Confortável, por Pablo Gonçalves Santos', M, A - 9.5, 'texto', 8.5, C.cinza); p.linha(`Página ${i} de ${t}`, L - M, A - 9.5, 'texto', 8.5, C.cinza, { align: 'right' }); }
   return d;

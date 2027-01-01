@@ -12,13 +12,20 @@ export const sinal = (x) => (x >= 70 ? ['verde', 'Ótimo'] : x >= 40 ? ['amarelo
 export const RESPOSTA = [['vermelho', 'Ainda não'], ['amarelo', 'Em parte'], ['verde', 'Sim']];
 export const nivelDe = (r) => NIVEIS.find((n) => n.id === r.nota.nivel);
 export const pctCob = (r) => n1(r.vocab.cobertura);
+export const fonte = (r, id) => r.fontes.find((f) => f.id === id);
+/** Listas reconhecidas, do jeito que aparecem na tela e no PDF. */
+export const LISTAS = [
+  ['falado', 'Inglês falado (NGSL-Spoken)', 'As palavras que formam até 90% das conversas em inglês.'],
+  ['geral', 'Inglês geral (NGSL)', 'O vocabulário que forma cerca de 92% dos textos comuns.'],
+  ['A1', 'Nível A1, iniciante', 'CEFR-J'], ['A2', 'Nível A2, básico', 'CEFR-J'], ['B1', 'Nível B1, intermediário', 'CEFR-J'], ['B2', 'Nível B2, intermediário avançado', 'CEFR-J'],
+];
 const faixa = (r, ate) => r.vocab.faixas.find((f) => f.ate === ate);
 
 export function explicarPerguntas(r) {
   const c = pctCob(r), g = r.nota;
   const t = {
     abrange: `Seu deck tem ${n0(faixa(r, 3000).tem)} das 3.000 famílias de palavras mais usadas (${n0(faixa(r, 3000).pct)}%) e ${n0(faixa(r, 1000).tem)} das 1.000 primeiras.`,
-    conversa: `Ele treina bem ${g.firmes} das ${ESTRUTURAS.length} estruturas de gramática mais comuns e tem ${g.essenciaisPhr}% dos phrasal verbs essenciais.`,
+    conversa: `Ele tem ${n0(Math.floor(fonte(r, 'falado').pct))}% da lista de inglês falado do NGSL, treina bem ${g.firmes} das ${ESTRUTURAS.length} estruturas de gramática mais comuns e tem ${g.essenciaisPhr}% dos phrasal verbs essenciais.`,
     entender: `De cada 100 palavras ditas em filmes e séries, cerca de ${n0(Math.floor(r.vocab.cobertura))} estão em alguma carta sua. Os estudos usam 95 como referência.`,
   };
   return g.perguntas.map((q) => ({ ...q, texto: t[q.id] }));
@@ -28,7 +35,8 @@ export function explicarPerguntas(r) {
 export function prioridades(r, { PHRASAL, EXPRESSOES }) {
   const l = [], f1 = faixa(r, 1000), f3 = faixa(r, 3000), p = r.nota.partes;
   const falta1 = 1000 - f1.tem, falta3 = 3000 - f3.tem;
-  if (falta1 > 60) l.push({ ganho: PESOS.vocabulario * (100 - p.vocabulario), aba: 'vocabulario', titulo: `Aprenda as ${n0(falta1)} palavras que faltam das 1.000 mais usadas`, texto: `Comece pelas 100 primeiras da lista. Só elas levam sua cobertura de ${pctCob(r)}% para ${n1(Math.min(100, r.vocab.cobertura + r.vocab.ganho100))}% do que se fala em filmes e séries.` });
+  const ff = fonte(r, 'falado'), nf = ff.n - ff.tem;
+  if (falta1 > 60) l.push({ ganho: PESOS.vocabulario * (100 - p.vocabulario), aba: 'vocabulario', titulo: `Aprenda as ${n0(falta1)} palavras que faltam das 1.000 mais usadas`, texto: `Comece pelas 100 primeiras da lista. Só elas levam sua cobertura de ${pctCob(r)}% para ${n1(Math.min(100, r.vocab.cobertura + r.vocab.ganho100))}% do que se fala em filmes e séries.${nf ? ` ${n0(nf)} palavras que faltam também estão na lista de inglês falado do NGSL.` : ''}` });
   else if (falta3 > 600) l.push({ ganho: PESOS.vocabulario * (100 - p.vocabulario), aba: 'vocabulario', titulo: 'Avance para as 3.000 famílias mais usadas', texto: `As 1.000 primeiras estão quase completas. Faltam ${n0(falta3)} das 3.000, e as primeiras da lista são as que mais aparecem.` });
   const ausentes = ESTRUTURAS.filter((e, i) => !r.gramatica[i].n && e.peso >= 2), fracas = ESTRUTURAS.filter((e, i) => r.gramatica[i].n && r.gramatica[i].n < 4 && e.peso === 3);
   if (ausentes.length || fracas.length > 2) l.push({ ganho: PESOS.gramatica * (100 - p.gramatica), aba: 'gramatica', titulo: ausentes.length ? `Inclua ${ausentes.length === 1 ? 'a estrutura que falta' : `as ${ausentes.length} estruturas que faltam`}` : 'Reforce as estruturas com poucas cartas', texto: `${ausentes.length ? 'Não aparecem em nenhuma carta' : 'Aparecem em menos de 4 cartas'}: ${(ausentes.length ? ausentes : fracas).slice(0, 4).map((e) => e.nome).join('; ')}${(ausentes.length || fracas.length) > 4 ? ' e outras' : ''}.` });
@@ -55,13 +63,13 @@ export function assuntos(r) {
 const familias = (en) => [...new Set(palavras(en).map(familiaDe).filter((k) => k !== undefined))];
 /** Cartas prontas com o que falta. Cada escolha já conta o que as anteriores ensinam, para não repetir assunto. [inglês, português, motivo] */
 export function cartoesSugeridos(r, { PHRASAL }) {
-  const falta = new Set(r.vocab.faltam), vistas = new Set(), banco = [];
+  const falta = new Set(r.vocab.faltam), falado = new Set(fonte(r, 'falado').faltam.map(familiaDe)), vistas = new Set(), banco = [];
   const por = (en, pt, extra, pontos) => { if (vistas.has(en)) return; vistas.add(en); banco.push({ en, pt, extra, pontos, fam: familias(en) }); };
   ESTRUTURAS.forEach((e, i) => { if (!r.gramatica[i].n) por(e.ex, e.pt, e.nome, e.peso * 60); });
   PHRASAL.forEach((e, i) => { if (!r.phrasal[i].n) por(e.ex, e.pt, e.nome, e.nivel === 1 ? 110 : 45); });
   TEMAS.forEach((t) => t.frases.forEach(([en, pt]) => por(en, pt, '', 0)));
   // as mais usadas valem mais, sem deixar uma única palavra decidir tudo
-  const valor = (k) => (falta.has(k) ? 30 + 120 * (1 - k / 3000) ** 2 : 0);
+  const valor = (k) => (falta.has(k) ? 30 + 120 * (1 - k / 3000) ** 2 + (falado.has(k) ? 60 : 0) : 0);
   const saida = [];
   while (saida.length < 300) {
     let m = null, v = 0; for (const b of banco) { if (b.ok) continue; const x = b.pontos + b.fam.reduce((s, k) => s + valor(k), 0); if (x > v) { v = x; m = b; } }
@@ -76,6 +84,7 @@ export function cartoesSugeridos(r, { PHRASAL }) {
 export function pontosFortes(r, { PHRASAL, EXPRESSOES }) {
   const l = [], f = [...r.vocab.faixas].reverse().find((x) => x.pct >= 80), c = r.cartas;
   if (f) l.push(`Tem ${n0(Math.floor(f.pct))}% das ${n0(f.ate)} palavras mais usadas do inglês.`);
+  if (fonte(r, 'falado').pct >= 75) l.push(`Tem ${n0(Math.floor(fonte(r, 'falado').pct))}% das palavras da lista de inglês falado do NGSL.`);
   if (r.vocab.cobertura >= 90) l.push(`Cobre ${pctCob(r)}% das palavras ditas em filmes e séries.`);
   if (r.nota.partes.gramatica >= 60) l.push(`Traz ${r.nota.presentes} das ${ESTRUTURAS.length} estruturas de gramática mais comuns em conversa.`);
   const tp = PHRASAL.filter((_, i) => r.phrasal[i].n).length, te = EXPRESSOES.filter((_, i) => r.expressoes[i].n).length;

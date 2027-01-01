@@ -188,4 +188,29 @@ follow|up||2|dar retorno; acompanhar|I'll follow up tomorrow.|Dou um retorno ama
 settle|down||2|sossegar; estabelecer-se|They want to settle down.|Eles querem se estabelecer.
 blow|up||2|explodir|The car blew up.|O carro explodiu.
 burn|out||2|esgotar-se|I don't want to burn out.|Não quero me esgotar.
-walk|away||2|ir embora; afastar-se|He just walked away.|Ele simplesmente foi embora.`;
+walk|away||2|ir embora; afastar-se|He just walked away.|Ele simplesmente foi embora.
+go|in||2|entrar|It's cold. Let's go in.|Está frio. Vamos entrar.
+go|around||2|dar a volta; circular|There's a cold going around.|Tem um resfriado circulando por aí.
+look|back||2|lembrar do passado|When I look back, I don't regret it.|Quando olho para trás, não me arrependo.
+carry|out|s|2|realizar; executar|They carried out the plan.|Eles executaram o plano.
+pull|out|s|2|tirar; sair de algo|She pulled out her phone.|Ela tirou o celular do bolso.
+pull|up|s|2|encostar o carro; puxar|A car pulled up outside.|Um carro encostou lá fora.
+reach|out||2|entrar em contato|Feel free to reach out to me.|Fique à vontade para entrar em contato comigo.
+turn|back||2|voltar atrás no caminho|We had to turn back because of the snow.|Tivemos que voltar por causa da neve.
+turn|over|s|2|virar|Turn the page over.|Vire a página.
+build|up|s|2|acumular; aumentar aos poucos|She built up her confidence.|Ela foi ganhando confiança.
+throw|out|s|2|jogar fora; expulsar|I threw out the old food.|Joguei fora a comida velha.
+get|down||2|abaixar; descer|Get down from there!|Desça daí!
+start|out||2|começar|He started out as a waiter.|Ele começou como garçom.
+set|off|s|2|partir; disparar|We set off early in the morning.|Partimos cedo de manhã.
+sit|up||2|sentar-se direito|Sit up straight, please.|Sente-se direito, por favor.
+step|back||2|dar um passo para trás|Step back a little, please.|Dê um passo para trás, por favor.
+walk|out||2|sair (de repente)|She walked out of the meeting.|Ela saiu da reunião.
+come|along||2|ir junto; aparecer|Do you want to come along?|Quer ir com a gente?
+come|through||2|dar certo; cumprir o prometido|You always come through for me.|Você nunca me deixa na mão.
+take|down|s|2|tirar de onde está; anotar|Take down my number.|Anote meu número.
+hand|over|s|2|entregar|He handed over the keys.|Ele entregou as chaves.
+pass|on|s|2|passar adiante|I'll pass on the message.|Vou passar o recado.
+sort|out|s|2|resolver; organizar|We need to sort this out.|Precisamos resolver isso.
+close|down|s|2|fechar de vez|The store closed down last year.|A loja fechou de vez no ano passado.
+sum|up|s|2|resumir|To sum up, it was a good year.|Resumindo, foi um bom ano.`;

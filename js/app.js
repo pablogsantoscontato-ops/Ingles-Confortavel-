@@ -16,7 +16,7 @@ function montarMenu() {
   $('#barra-inferior').innerHTML = `${item(P.resultado)}${item(P.duvidas)}<a class="bn-acao" href="#analisar" data-pag="analisar" aria-label="Analisar deck">${icone('upload')}</a>${item(P.sobre)}
     <button class="bn-item" type="button" id="btn-mais" aria-haspopup="dialog" aria-expanded="false">${icone('grade')}<span>Mais</span></button>`;
   $('#folha-mais').innerHTML = `<div class="folha-alca" aria-hidden="true"></div><div class="folha-cab"><h2>Mais páginas</h2><button class="btn-icone" id="fechar-mais" type="button" aria-label="Fechar">${icone('x')}</button></div>
-    <div class="folha-grade">${[P.config, P.termos].map((p) => `<a class="folha-item" href="#${p.id}" data-pag="${p.id}">${icone(p.icone)}<span>${p.titulo}</span></a>`).join('')}</div>
+    <div class="folha-grade">${[P.fontes, P.termos, P.config].map((p) => `<a class="folha-item" href="#${p.id}" data-pag="${p.id}">${icone(p.icone)}<span>${p.titulo}</span></a>`).join('')}</div>
     <p class="credito">Criado por Pablo Gonçalves Santos, com a ajuda do Claude</p>`;
   $('#btn-mais').addEventListener('click', abrirMais);
   $('#fechar-mais').addEventListener('click', () => fecharMais(true));
@@ -49,7 +49,7 @@ async function navegar() {
   const rota = lerRota(), minha = ++vez, main = $('#conteudo'), info = PAGINAS.find((p) => p.id === rota.id);
   fecharMais();
   $$('[data-pag]').forEach((a) => { const on = a.dataset.pag === rota.id; a.classList.toggle('ativo', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#btn-mais').classList.toggle('ativo', ['config', 'termos'].includes(rota.id));
+  $('#btn-mais').classList.toggle('ativo', ['config', 'termos', 'fontes'].includes(rota.id));
   $('#titulo-pc').textContent = $('#titulo-movel').textContent = info.titulo;
   document.title = rota.id === 'analisar' ? 'Inglês Confortável: analise seu deck do Anki' : `${info.titulo} · Inglês Confortável`;
   if (atual === rota.id && modulo?.trocarAba?.(rota.aba)) return; // troca de aba não redesenha a página inteira

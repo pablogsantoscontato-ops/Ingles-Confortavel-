@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analisar, PHRASAL, EXPRESSOES } from '../js/analise/motor.js';
+import { limpa } from '../js/analise/trechos.js';
 import { ESTRUTURAS } from '../js/dados/gramatica.js';
 
 // duas cartas neutras só para o site reconhecer as colunas
@@ -17,7 +18,7 @@ test('exemplo de cada phrasal verb é reconhecido', () => {
   assert.deepEqual(PHRASAL.filter((p) => !phr(p.ex).includes(p.nome)).map((p) => `${p.nome}: ${p.ex} → ${phr(p.ex)}`), []);
 });
 test('cada expressão é reconhecida', () => {
-  const falhas = EXPRESSOES.filter((e, i) => !e.variacoes.every((v) => unico(v.replace('_', 'day')).expressoes[i].n)).map((e) => e.en);
+  const falhas = EXPRESSOES.filter((e, i) => !e.variacoes.every((v) => unico(limpa(v).replace('_', 'day')).expressoes[i].n)).map((e) => e.en);
   assert.deepEqual(falhas, []);
 });
 

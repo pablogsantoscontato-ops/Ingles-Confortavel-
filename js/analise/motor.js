@@ -7,28 +7,47 @@ import { PHRASAL_TXT } from '../dados/phrasal.js';
 import { EXPRESSOES_TXT } from '../dados/expressoes.js';
 import { OFENSIVAS } from '../dados/ofensivas.js';
 import { TEMAS } from '../dados/temas.js';
+import { NGSL_FALADO, NGSL, CEFR } from '../dados/fontes.js';
+import { PARECIDAS_TXT } from '../dados/parecidas.js';
+import { criarBuscador, criarParecidas, limpa } from './trechos.js';
+import { SENTIDOS_TXT } from '../dados/sentidos.js';
+import { conferirIngles, conferirPortugues, semAcento } from './escrita.js';
 import { pontuar } from './nota.js';
 
 export const PHRASAL = PHRASAL_TXT.split('\n').map((l) => { const [v, p, s, n, sig, ex, pt] = l.split('|'); return { v, p: p.split(' '), sep: s === 's', nivel: +n, nome: `${v} ${p}`, sig, ex, pt }; });
-export const EXPRESSOES = EXPRESSOES_TXT.split('\n').map((l) => { const [sit, en, pt] = l.split('|'); return { sit, en: en.split(';')[0].replace(' _', '...'), variacoes: en.split(';'), pt }; });
+const nomeDe = (v) => limpa(v).replace(/ _$/, '...').replace(' _ ', ' someone ');
+export const EXPRESSOES = EXPRESSOES_TXT.split('\n').map((l) => { const [sit, en, pt] = l.split('|'), variacoes = en.split(';'), nome = variacoes.map(nomeDe); return { sit, en: nome[0], variacoes, nome, pt }; });
+/** Pares parecidos com sentidos diferentes: [{ grupo, nome, lados: [{ nome, sig, ex, pt }] }] */
+export const PARECIDAS = [], GRUPOS_PARECIDAS = [];
+PARECIDAS_TXT.split('\n').forEach((l) => {
+  if (l[0] === '#') GRUPOS_PARECIDAS.push(l.slice(1).split('|'));
+  else if (l.startsWith('= ')) PARECIDAS.push({ grupo: GRUPOS_PARECIDAS.at(-1)[0], nome: l.slice(2), lados: [] });
+  else { const p = l.split('|'); PARECIDAS.at(-1).lados.push({ nome: p[0], sig: p[1], padroes: p.slice(2, -2).join('|').split(';'), ex: p.at(-2), pt: p.at(-1) }); }
+});
+/** Palavras com mais de um sentido: [{ w, formas, sentidos: [{ nome, re, ex, pt }] }] */
+export const SENTIDOS = [];
+SENTIDOS_TXT.split('\n').forEach((l) => {
+  if (l[0] === '#') { const [w, f] = l.slice(1).split('|'); SENTIDOS.push({ w, formas: f.split(' '), sentidos: [] }); return; }
+  const [nome, ini, ex, pt] = l.split('|'); SENTIDOS.at(-1).sentidos.push({ nome, re: new RegExp(`(?<![a-z])(?:${ini.split(',').map((x) => (x.endsWith('.') ? `${x.slice(0, -1)}(?![a-z])` : x)).join('|')})`), ex, pt });
+});
+const FORMA_SENTIDO = new Map(); SENTIDOS.forEach((s, i) => s.formas.forEach((f) => FORMA_SENTIDO.set(f, i)));
 export const FAIXAS = [100, 500, 1000, 2000, 3000, 5000];
 export const ALVO_CARTAS = { 3: 8, 2: 4, 1: 2 }; // cartas para considerar a estrutura bem treinada, por peso
+
+/** Listas de pesquisadores. Cada uma confere, palavra por palavra, o que o deck tem. */
+export const FONTES = [['falado', NGSL_FALADO], ['geral', NGSL], ...Object.entries(CEFR)].map(([id, t]) => ({ id, palavras: t.split(' ') }));
 
 const GRAM = ESTRUTURAS.map((e) => ({ ...e, re: (e.padroes || []).map(compilar) }));
 const PORVERBO = new Map();
 PHRASAL.forEach((p, i) => { if (!PORVERBO.has(p.v)) PORVERBO.set(p.v, []); PORVERBO.get(p.v).push(i); });
 for (const l of PORVERBO.values()) l.sort((a, b) => PHRASAL[b].p.length - PHRASAL[a].p.length);
-// Expressões viram sequências de palavras, passadas pela mesma limpeza dos cartões. Índice pela primeira palavra.
-const EXPR = new Map();
-EXPRESSOES.forEach((e, i) => e.variacoes.forEach((v) => {
-  const t = palavras(v.replace(/_/g, 'zzz')); const pergunta = t.at(-1) === '?'; if (pergunta) t.pop();
-  if (!EXPR.has(t[0])) EXPR.set(t[0], []); EXPR.get(t[0]).push({ i, t });
-}));
+const BUSCA = criarBuscador(EXPRESSOES.map((e) => e.variacoes));
+const LADOS = PARECIDAS.flatMap((p, i) => p.lados.map((l, j) => ({ i, j, re: l.padroes.map(compilar) })));
 
 /* ---------- Qual coluna é inglês e qual é português ---------- */
 const EN = new Set("the to and of is you that it i for on with this are not my have what do she he they was were your we be will can how there don't i'm it's isn't didn't".split(' '));
-const PT = new Set('que não uma para com você eu é um os em está estou ele ela isso muito mas por seu sua minha meu na no da do foi são vou tem quando como mais ao das dos pra nós eles'.split(' '));
-const ptCerto = new Set('que não uma para com você eu é um em está estou ele ela isso muito mas seu sua minha meu foi são vou tem quando pra nós eles esta este essa esse de'.split(' '));
+const PT = new Set('que não uma para com você eu é um os em está estou ele ela isso muito mas por seu sua minha meu na no da do nao voce tambem entao foi são vou tem quando como mais ao das dos pra nós eles'.split(' '));
+const ptCerto = new Set('que não uma para com você eu é um em está estou ele ela isso muito mas seu sua minha meu foi são vou tem quando pra nós eles esta este essa esse de nao voce tambem entao estao sao ja'.split(' '));
 const brutas = (t) => t.toLowerCase().replace(/[’`]/g, "'").match(/[a-zà-öø-ÿ]+(?:'[a-z]+)*/g) || [];
 function pesoIdioma(txt) {
   const p = brutas(txt); let en = 0, pt = 0;
@@ -58,10 +77,26 @@ function pareceOutraLingua(txt) {
   return pt > en && pt / p.length >= 0.25;
 }
 
+/** Frases em inglês nos outros campos da nota (exemplos, verso em inglês), para nada do deck ficar de fora. */
+function inglesEmOutros(l, cols, tecnicas, en) {
+  const saida = [];
+  for (let c = 0; c < l.length && c < LIMITES.colunas; c++) {
+    if (c === cols.en || tecnicas.has(c) || !l[c]) continue;
+    const t = limparCampo(l[c].slice(0, LIMITES.campo * 5)).slice(0, LIMITES.campo); if (!t || t === en) continue;
+    for (const f of frases(t)) { const p = brutas(f); if (p.length < 3 || /[ãõçáéíóúâêô]/i.test(f)) continue; let a = 0, b = 0; for (const w of p) { if (EN.has(w)) a++; if (PT.has(w) || ptCerto.has(w)) b++; } if (a >= 2 && a > b * 2) saida.push(f); }
+  }
+  return saida;
+}
+
 /* ---------- Phrasal verbs ---------- */
-const NO_MEIO = new Set('it them him her me us you that this these those the a an my your his our their some all everything something someone one'.split(' '));
-const CORTA = new Set('to and but or so if when because that what who for of in at with from i he she we they is are was were not'.split(' '));
+const NO_MEIO = new Set('it them him her me us you that this these those the a an my your his our their some all everything something someone one yourself myself'.split(' '));
+const CORTA = new Set('to and but or so if when because that what who for of in at with from into i he she we they is are was were not will can do does did have has had never up down out off back away on over'.split(' '));
 const DEPOIS = new Set('the a an my your his her our their this that these those top'.split(' '));
+// entre o verbo e a partícula: "listen carefully to", "think a lot about", "come right back"
+const ADVERBIO = new Set('right just so much a lot more all even really back very straight always only too long still'.split(' '));
+const PODE_ADV = new Set('about to for at on after back with like around forward'.split(' '));
+const NAO_OBJETO = new Set('right left straight all just really very so too there here then now again home even only also always'.split(' '));
+const FECHA_OBJ = new Set('please and but or so when if because before after for now then again today tonight yet already to with at in from later tomorrow yesterday until by first right'.split(' '));
 function acharPhrasals(toks, achou) {
   for (let i = 0; i < toks.length - 1; i++) {
     const t = toks[i]; if (!ehPalavra(t)) continue;
@@ -76,21 +111,30 @@ function acharPhrasals(toks, achou) {
         if (v === 'get' && p.join(' ') === 'out of') continue; // "get out of here" também é "get out"
         break;
       }
-      if (sep && p.length === 1 && NO_MEIO.has(toks[i + 1])) {
-        let j = i + 2; const max = i + 5;
+      // advérbio no meio
+      if (!sep && PODE_ADV.has(p[0]) && !['go', 'get', 'come', 'turn', 'stand', 'fall', 'keep'].includes(v)) {
+        let j = i + 1; while (j <= i + 3 && ehPalavra(toks[j] || ',') && (ADVERBIO.has(toks[j]) || /^[a-z]{3,}ly$/.test(toks[j])) && toks[j] !== p[0]) j++;
+        if (j > i + 1 && p.every((x, m) => toks[j + m] === x)) { achou.add(k); continue; }
+      }
+      // objeto no meio: "turn the TV off", "pick John up"
+      if (sep && p.length === 1 && i + 2 < toks.length && ehPalavra(toks[i + 1])) {
+        const certo = NO_MEIO.has(toks[i + 1]); if (!certo && (CORTA.has(toks[i + 1]) || NAO_OBJETO.has(toks[i + 1]))) continue;
+        let j = i + 2; const max = i + (certo ? 7 : 4);
         while (j < toks.length && j < max && ehPalavra(toks[j]) && toks[j] !== p[0] && !CORTA.has(toks[j])) j++;
-        if (toks[j] === p[0] && !(['on', 'in', 'off', 'over', 'down', 'up'].includes(p[0]) && DEPOIS.has(toks[j + 1]))) { achou.add(k); break; }
+        const dep = toks[j + 1];
+        if (toks[j] !== p[0] || (['on', 'in', 'off', 'over', 'down', 'up'].includes(p[0]) && DEPOIS.has(dep))) continue;
+        if (certo || dep === undefined || !ehPalavra(dep) || FECHA_OBJ.has(dep)) { achou.add(k); break; }
       }
     }
   }
 }
-function acharExpressoes(toks, achou) {
-  const so = toks.filter(ehPalavra);
-  for (let i = 0; i < so.length; i++) {
-    const l = EXPR.get(so[i]); if (!l) continue;
-    for (const { i: k, t } of l) if (!achou.has(k) && t.every((x, j) => (x === 'zzz' ? so[i + j] !== undefined : so[i + j] === x))) achou.add(k);
-  }
-}
+
+const LEVES = new Set('a an the just really very so please well oh hey'.split(' '));
+const igualar = (t) => semAcento(t.toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim();
+/** Junta o mesmo problema de escrita em um item só, com a conta e um exemplo. */
+function anotar(mapa, achados, frase) { const ja = new Set(); for (const [de, para] of achados) { const k = `${de}|${para}`; if (ja.has(k)) continue; ja.add(k); const x = mapa.get(k); if (x) x.n++; else if (mapa.size < 400) mapa.set(k, { de, para, n: 1, ex: frase.slice(0, 180) }); } }
+
+const porUso = (m) => [...m.values()].sort((a, b) => b.n - a.n).slice(0, 150);
 
 /* ---------- Análise completa ---------- */
 const EX = 4; // exemplos do próprio deck guardados por item
@@ -103,8 +147,11 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
 
   const usos = new Uint32Array(PALAVRAS.length);      // em quantas cartas a família aparece
   const fora = new Map();                             // palavras fora da lista
-  const gram = GRAM.map(() => ({ n: 0, ex: [] })), phr = PHRASAL.map(() => ({ n: 0, ex: [] })), exp = EXPRESSOES.map(() => ({ n: 0, ex: [] }));
+  const gram = GRAM.map(() => ({ n: 0, ex: [] })), phr = PHRASAL.map(() => ({ n: 0, ex: [] })), exp = EXPRESSOES.map(() => ({ n: 0, ex: [] })), par = PARECIDAS.map((q) => q.lados.map(() => ({ n: 0, ex: [] })));
+  const lidas = [];                                   // frases já lidas, para a segunda conferência
   const vistos = new Map(); const decks = new Map(); const repetidos = [];
+  const rev = { outra: [], nOutra: 0, quase: [], nQuase: 0, ingles: new Map(), portugues: new Map() }, quases = new Map(), traducoes = new Map();
+  const sen = SENTIDOS.map((s) => ({ n: 0, tem: s.sentidos.map(() => 0), ex: s.sentidos.map(() => null) }));
   const c = { total: linhas.length, analisadas: 0, repetidas: 0, outraLingua: 0, semIngles: 0, semTraducao: 0, cortadas: 0, ofensivas: 0, frases: 0, soltas: 0, curtas: 0 };
   let nPalavras = 0;
   const guarda = (alvo, en, pt, mostra) => { alvo.n++; if (mostra && alvo.ex.length < EX) alvo.ex.push([en.slice(0, 180), pt.slice(0, 180)]); };
@@ -121,14 +168,25 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
       else { c.outraLingua++; continue; }
     }
     const chave = en.toLowerCase().replace(/[’`]/g, "'").match(/[a-zà-öø-ÿ0-9']+/g).join(' ');
-    if (vistos.has(chave)) { c.repetidas++; if (repetidos.length < 50) repetidos.push(en.slice(0, 180)); continue; }
-    vistos.set(chave, 1);
+    const ptN = igualar(pt);
+    if (vistos.has(chave)) {
+      c.repetidas++; const a = vistos.get(chave), curta = [en.slice(0, 180), a.slice(0, 180), pt.slice(0, 180)];
+      // mesma frente e tradução diferente: pode ser outro sentido, não uma repetição à toa
+      if (ptN && ptN !== igualar(a)) { rev.nOutra++; if (rev.outra.length < 60) rev.outra.push(curta); } else if (repetidos.length < 60) repetidos.push(curta[0]);
+      continue;
+    }
+    vistos.set(chave, pt);
+    const quase = palavras(en).filter((t) => ehPalavra(t) && !LEVES.has(t)).join(' ');
+    const jaQuase = quase && quases.has(quase); // já aparece em "quase iguais"
+    if (quase) { const a = quases.get(quase); if (a) { rev.nQuase++; if (rev.quase.length < 60) rev.quase.push([a, en.slice(0, 180), pt.slice(0, 180)]); } else quases.set(quase, en.slice(0, 180)); }
+    if (ptN) { const a = traducoes.get(ptN); if (a) { if (a.length < 5 && !jaQuase) a.push(en.slice(0, 180)); } else traducoes.set(ptN, [en.slice(0, 180)]); }
+    anotar(rev.ingles, conferirIngles(en), en); if (pt && pareceOutraLingua(pt) && pesoIdioma(pt).en < brutas(pt).length * 0.3 + 1) anotar(rev.portugues, conferirPortugues(pt), pt);
     c.analisadas++;
     if (cols.pt >= 0 && !pt) c.semTraducao++;
     if (colunaDeck >= 0 && decks.size < 200) { const d = (l[colunaDeck] || '').slice(0, 120); if (d) decks.set(d, (decks.get(d) || 0) + 1); }
 
-    const daCarta = new Set(), g = new Set(), p = new Set(), x = new Set(); let qtd = 0, ofensiva = false;
-    for (const f of frases(en)) {
+    const daCarta = new Set(), g = new Set(), p = new Set(), x = new Set(), y = new Set(); let qtd = 0, ofensiva = false;
+    for (const f of [...frases(en), ...inglesEmOutros(l, cols, tecnicas, en)]) {
       const toks = palavras(f); if (!toks.length) continue;
       const cod = codificar(toks);
       for (const t of toks) {
@@ -143,15 +201,23 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
         for (let k = 0; k < GRAM.length; k++) { if (g.has(k)) continue; const e = GRAM[k]; if (e.condicional !== undefined ? tc === e.condicional : e.re.some((r) => r.test(cod))) g.add(k); }
         acharPhrasals(toks, p);
       }
-      acharExpressoes(toks, x);
+      BUSCA.achar(toks, x);
+      LADOS.forEach((d, k) => { if (!y.has(k) && d.re.some((q) => q.test(cod))) y.add(k); });
+      if (!ofensiva && toks.length > 1) lidas.push([toks, en.slice(0, 180), pt.slice(0, 180)]);
     }
+    if (pt) { let pn = null; for (const w of new Set(palavras(en))) { const i = FORMA_SENTIDO.get(w); if (i === undefined) continue; pn ??= semAcento(pt.toLowerCase()); sen[i].n++; SENTIDOS[i].sentidos.forEach((s, j) => { if (s.re.test(pn)) { sen[i].tem[j]++; if (!ofensiva) sen[i].ex[j] ??= [en.slice(0, 180), pt.slice(0, 180)]; } }); } }
     nPalavras += qtd;
     if (qtd >= 4) c.frases++; else if (qtd === 1) c.soltas++; else c.curtas++;
     if (ofensiva) c.ofensivas++;
     daCarta.forEach((k) => usos[k]++);
     g.forEach((k) => guarda(gram[k], en, pt, !ofensiva)); p.forEach((k) => guarda(phr[k], en, pt, !ofensiva)); x.forEach((k) => guarda(exp[k], en, pt, !ofensiva));
+    y.forEach((k) => guarda(par[LADOS[k].i][LADOS[k].j], en, pt, !ofensiva && par[LADOS[k].i][LADOS[k].j].ex.length < 2));
   }
   if (!c.analisadas) throw new ErroArquivo('ingles', 'Não encontramos inglês neste arquivo', 'O site procura cartas com inglês na frente e a tradução no verso. Confira se você exportou o deck certo.');
+
+  /* segunda conferência: antes de dizer que uma expressão falta, procura a carta mais parecida */
+  const semExp = new Set(exp.flatMap((e, k) => (e.n ? [] : [k])));
+  if (semExp.size) { const perto = criarParecidas(BUSCA, semExp); for (const [toks, en, pt] of lidas) for (const k of perto(toks)) if (!exp[k].perto) exp[k].perto = [en, pt]; }
 
   /* vocabulário: faixas de frequência e uso coberto */
   let cob = 0, conhecidas = 0, firmes = 0;
@@ -161,11 +227,13 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
   // cobertura que o deck teria com as próximas palavras que faltam
   const ganho = (n) => faltam.slice(0, n).reduce((s, k) => s + PALAVRAS[k].n, 0) / TOTAL_USO * 100;
   const r = {
-    versao: 2, quando: new Date().toISOString(), nome: nome.slice(0, 120), deck: deck || ([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
+    versao: 4, quando: new Date().toISOString(), nome: nome.slice(0, 120), deck: deck || ([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
     invertido: cols.pt >= 0 && cols.en > cols.pt, temTraducao: cols.pt >= 0,
     cartas: c, palavras: nPalavras, media: nPalavras / c.analisadas,
     vocab: { familias: conhecidas + fora.size, naLista: conhecidas, firmes, cobertura: (cob / TOTAL_USO) * 100, faixas, faltam, tem: [...usos].map((n, k) => [k, n]).filter(([k, n]) => n && k < 3000), ganho100: ganho(100), ganho300: ganho(300) },
-    gramatica: gram, phrasal: phr, expressoes: exp, repetidos,
+    gramatica: gram, phrasal: phr, expressoes: exp, parecidas: par, sentidos: sen, repetidos,
+    revisar: { outra: rev.outra, nOutra: rev.nOutra, quase: rev.quase, nQuase: rev.nQuase, mesma: [...traducoes].filter(([, l]) => l.length > 1).slice(0, 80).map(([, l]) => l), ingles: porUso(rev.ingles), portugues: porUso(rev.portugues) },
+    fontes: FONTES.map(({ id, palavras: l }) => { const falta = l.filter((w) => { const k = familiaDe(w); return k === undefined ? !fora.has(w) : !usos[k]; }); return { id, n: l.length, tem: l.length - falta.length, pct: (1 - falta.length / l.length) * 100, faltam: falta.slice(0, 800) }; }),
     temas: TEMAS.map((t) => ({ faltam: t.palavras.filter((w) => !usos[familiaDe(w)]) })), // assuntos do dia a dia: o que o deck ainda não tem
   };
   r.nota = pontuar(r, { ESTRUTURAS, PHRASAL, EXPRESSOES, ALVO_CARTAS });

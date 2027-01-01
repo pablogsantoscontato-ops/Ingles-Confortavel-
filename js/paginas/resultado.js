@@ -2,15 +2,16 @@
 import { icone } from '../icones.js';
 import { ABAS } from '../rotas.js';
 import { $, $$, esc, num, porc, plural, anel, animarProgresso, contar, copiar, baixar, aviso, vazio, normalizar } from '../ui.js';
-import { resultado } from '../armazenamento.js';
+import { resultado, prefs } from '../armazenamento.js';
+import { escolhas, ligarEscolhas } from './escolhas.js';
 import { criarBusca, itemSanfona } from '../busca.js';
 import { mapa, legenda, niveisDe } from '../mapa.js';
 import { ESTRUTURAS, GRUPOS } from '../dados/gramatica.js';
 import { SITUACOES } from '../dados/expressoes.js';
-import { PHRASAL, EXPRESSOES, ALVO_CARTAS } from '../analise/motor.js';
+import { PHRASAL, EXPRESSOES, ALVO_CARTAS, PARECIDAS, GRUPOS_PARECIDAS, SENTIDOS } from '../analise/motor.js';
 import { PALAVRAS, familiaDe, palavras } from '../analise/texto.js';
 import { PESOS, NIVEIS } from '../analise/nota.js';
-import { PARTES, RESPOSTA, sinal, nivelDe, pctCob, explicarPerguntas, prioridades, cartoesSugeridos, pontosFortes, assuntos as lerAssuntos } from '../analise/veredito.js';
+import { PARTES, RESPOSTA, sinal, nivelDe, pctCob, explicarPerguntas, prioridades, cartoesSugeridos, pontosFortes, assuntos as lerAssuntos, LISTAS, fonte } from '../analise/veredito.js';
 
 const DADOS = { PHRASAL, EXPRESSOES };
 let desenho = null, trocar = null;
@@ -39,7 +40,7 @@ function resumo(el, r) {
     <dl class="fatos">${[['Cartas no arquivo', num(c.total)], ['Cartas analisadas', num(c.analisadas)], ['Famílias de palavras diferentes', num(r.vocab.familias)], ['Palavras por carta, em média', num(r.media, 1)], ['Cartas com frase (4 palavras ou mais)', `${num(c.frases)} (${porc((c.frases / c.analisadas) * 100)})`], ['Cartas com uma palavra só', num(c.soltas)], ['Repetidas', num(c.repetidas)], ['Sem tradução', r.temTraducao ? num(c.semTraducao) : 'O arquivo não tem tradução'],
       ...(c.semIngles + c.outraLingua ? [['Puladas por não ter inglês', num(c.semIngles + c.outraLingua)]] : []), ...(c.cortadas ? [['Muito longas (lidas em parte)', num(c.cortadas)]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
     ${r.invertido ? '<p class="nota-rodape">Neste deck o inglês está no verso. A análise usou o lado certo.</p>' : ''}
-    ${r.repetidos.length ? `<details class="repetidas"><summary>Ver cartas repetidas</summary><ul>${r.repetidos.slice(0, 50).map((t) => `<li lang="en">${esc(t)}</li>`).join('')}</ul></details>` : ''}</section>
+    <p class="nota-rodape"><a href="#revisar">Revisar cartas</a>: repetidas, sentidos duplos, palavras parecidas, acentos e escrita.</p></section>
   <p class="aviso-info-txt">${icone('sobre')}<span>O resultado mostra o que está nas cartas, não o que você já sabe de cor. Ter a palavra no deck é o primeiro passo: revisar e ouvir inglês é o que fixa.</span></p>`;
   const usos = new Map(r.vocab.tem);
   desenho = mapa($('#mapa', el), { niveis: niveisDe(r), resumo: `Mapa das 3.000 famílias de palavras mais usadas: ${num(3000 - r.vocab.faltam.length)} estão no deck e ${num(r.vocab.faltam.length)} faltam. A lista completa está na aba Vocabulário.`,
@@ -50,27 +51,30 @@ function resumo(el, r) {
 /* ---------- Vocabulário ---------- */
 const LOTES = [[0, 500, 'Até 500'], [500, 1000, '501 a 1.000'], [1000, 2000, '1.001 a 2.000'], [2000, 3000, '2.001 a 3.000']];
 function vocabulario(el, r) {
-  const cob = r.vocab.cobertura, usos = new Map(r.vocab.tem), umaVez = r.vocab.tem.filter(([, n]) => n === 1).map(([k]) => k);
+  const cob = r.vocab.cobertura, usos = new Map(r.vocab.tem), falado = new Set(fonte(r, 'falado').faltam.map(familiaDe)), umaVez = r.vocab.tem.filter(([, n]) => n === 1).map(([k]) => k);
   el.innerHTML = `
   <section class="card cobre entra"><div><p class="grande-num"><b>${pctCob(r)}%</b></p><h2>das palavras ditas em filmes e séries estão no seu deck</h2>
       <p class="mini">Uma palavra muito comum, como "you", pesa mais que uma rara. Por isso poucas palavras já cobrem bastante.</p></div>
     <div class="regua" role="img" aria-label="${pctCob(r)}% de cobertura. Referências: 90% e 95%.">${barra(cob)}<i style="left:90%"><span>90%</span></i><i style="left:95%"><span>95%</span></i></div>
-    <p class="mini">Em um estudo, a maioria das pessoas entendeu bem histórias faladas conhecendo 90% das palavras, e os autores sugerem 95% como meta mais segura. Isso pede de 2.000 a 3.000 famílias. <a href="#sobre">Ver os estudos</a>.</p></section>
+    <p class="mini">Em um estudo, a maioria das pessoas entendeu bem histórias faladas conhecendo 90% das palavras, e os autores sugerem 95% como meta mais segura. Isso pede de 2.000 a 3.000 famílias. <a href="#fontes">Ver os estudos</a>.</p></section>
   <section class="card entra"><div class="card-cab"><h2>Quanto você tem das mais usadas</h2></div>
     <table class="faixas"><thead><tr><th>Faixa</th><th class="fx-barra"><span class="sr">Progresso</span></th><th>No deck</th><th>Parte</th></tr></thead><tbody>${r.vocab.faixas.map((f) => `<tr><th scope="row">${num(f.ate)} mais usadas</th><td class="fx-barra">${barra(f.pct, sinal(f.pct)[0])}</td><td>${num(f.tem)}</td><td><b>${porc(f.pct)}</b></td></tr>`).join('')}</tbody></table>
     <p class="nota-rodape">Cada família conta uma vez: "go, goes, went, gone, going" é uma só.</p></section>
+  <section class="card entra"><div class="card-cab"><h2>Conferido com listas de pesquisadores</h2></div>
+    <ul class="partes sem-link">${LISTAS.map(([id, t]) => { const f = fonte(r, id); return `<li><div><span class="parte-nome">${t}</span>${barra(f.pct, sinal(f.pct)[0])}<b>${num(f.tem)} de ${num(f.n)}</b></div></li>`; }).join('')}</ul>
+    <p class="nota-rodape">O NGSL foi feito a partir do Cambridge English Corpus, um banco de inglês falado e escrito de verdade. Os níveis A1 a B2 vêm do CEFR-J, da Universidade de Estudos Estrangeiros de Tóquio. Eles mostram as palavras do deck, não o seu nível de inglês. <a href="#fontes">Ver as fontes</a>.</p></section>
   <section class="card entra"><div class="card-cab"><h2>Procure uma palavra</h2></div>
     <label class="sr" for="consulta">Palavra em inglês</label><input class="busca-input consulta" id="consulta" maxlength="40" placeholder="Digite uma palavra em inglês" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="consulta-res" class="consulta-res" role="status"></p></section>
   <section class="card entra"><div class="card-cab"><h2>Palavras que faltam, da mais usada para a menos usada</h2><button type="button" class="btn btn-sec btn-peq" id="copiar-pal">${icone('copiar')} Copiar lista</button></div>
     <div class="segmentos" role="group" aria-label="Faixa">${LOTES.map(([a, b, t], i) => `<button type="button" data-lote="${i}">${t} <small>${num(r.vocab.faltam.filter((k) => k >= a && k < b).length)}</small></button>`).join('')}</div>
-    <div id="faltam"></div><p class="nota-rodape">Toque em uma palavra para ver o significado no dicionário Cambridge.</p></section>
+    <div id="faltam"></div><p class="nota-rodape">O ponto azul marca as palavras que também estão na lista de inglês falado do NGSL: comece por elas. Toque em uma palavra para ver o significado no dicionário Cambridge.</p></section>
   ${umaVez.length ? `<section class="card entra"><div class="card-cab"><h2>Aparecem em uma carta só (${num(umaVez.length)})</h2></div><p class="mini">Já estão no deck, mas você vê pouco. Mais uma frase com cada uma ajuda a fixar.</p><p class="lista-corrida" lang="en">${umaVez.slice(0, 120).map((k) => PALAVRAS[k].w).join(', ')}${umaVez.length > 120 ? '...' : ''}</p></section>` : ''}`;
   let lote = Math.max(0, LOTES.findIndex(([a, b]) => r.vocab.faltam.some((k) => k >= a && k < b))), limite = 120;
   const doLote = () => r.vocab.faltam.filter((k) => k >= LOTES[lote][0] && k < LOTES[lote][1]);
   const desenhar = () => {
     $$('[data-lote]', el).forEach((b) => { const on = +b.dataset.lote === lote; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on); });
     const l = doLote();
-    $('#faltam', el).innerHTML = l.length ? `<ul class="palavras">${l.slice(0, limite).map((k) => `<li><a lang="en" href="https://dictionary.cambridge.org/dictionary/english-portuguese/${encodeURIComponent(PALAVRAS[k].w)}" target="_blank" rel="noopener noreferrer">${esc(PALAVRAS[k].w)}</a></li>`).join('')}</ul>${l.length > limite ? `<div class="ver-mais"><button type="button" class="btn btn-sec" id="mais-pal">Ver mais (${num(l.length - limite)})</button></div>` : ''}` : `<p class="completo">${icone('check')} Você tem todas as palavras desta faixa.</p>`;
+    $('#faltam', el).innerHTML = l.length ? `<ul class="palavras">${l.slice(0, limite).map((k) => `<li><a lang="en" href="https://dictionary.cambridge.org/dictionary/english-portuguese/${encodeURIComponent(PALAVRAS[k].w)}"${falado.has(k) ? ' class="da-fala"' : ''} target="_blank" rel="noopener noreferrer">${esc(PALAVRAS[k].w)}${falado.has(k) ? '<span class="sr"> (lista de inglês falado)</span>' : ''}</a></li>`).join('')}</ul>${l.length > limite ? `<div class="ver-mais"><button type="button" class="btn btn-sec" id="mais-pal">Ver mais (${num(l.length - limite)})</button></div>` : ''}` : `<p class="completo">${icone('check')} Você tem todas as palavras desta faixa.</p>`;
     $('#mais-pal', el)?.addEventListener('click', () => { limite += 300; desenhar(); });
   };
   $$('[data-lote]', el).forEach((b) => b.addEventListener('click', () => { lote = +b.dataset.lote; limite = 120; desenhar(); }));
@@ -90,6 +94,9 @@ function exemplos(caixa, achados, sug) {
   if (achados.ex.length) {
     add('h4', '', 'Nas suas cartas'); const ul = document.createElement('ul'); ul.className = 'exs';
     achados.ex.forEach(([en, pt]) => { const li = document.createElement('li'), b = document.createElement('span'); b.lang = 'en'; b.textContent = en; li.appendChild(b); if (pt) { const s = document.createElement('small'); s.textContent = pt; li.appendChild(s); } ul.appendChild(li); }); caixa.appendChild(ul);
+  }
+  if (achados.perto) {
+    add('h4', '', 'Parecida no seu deck'); const p = add('p', 'perto', achados.perto[0]); p.lang = 'en'; add('p', 'mini', 'Ela usa as mesmas palavras, mas não a expressão. Se para você o sentido é o mesmo, pode ignorar esta falta.');
   }
   if (sug) {
     add('h4', '', achados.n ? 'Outro exemplo' : 'Exemplo para criar uma carta'); const d = document.createElement('div'); d.className = 'sug';
@@ -120,8 +127,8 @@ function phrasal(el, r) {
 }
 function expressoes(el, r) {
   const s = Object.fromEntries(SITUACOES);
-  const itens = EXPRESSOES.map((e, i) => { const a = r.expressoes[i]; return { id: `e${i}`, titulo: e.en, uso: `${e.pt}${e.variacoes.length > 1 ? ` Também vale: ${e.variacoes.slice(1, 4).map((v) => v.replace(' _', '...')).join('; ')}.` : ''}`, n: a.n, achados: a, cat: a.n ? 'ok' : 'falta', ordem: a.n ? 1 : 0, sit: e.sit, busca: `${e.variacoes.join(' ')} ${e.pt} ${s[e.sit]}` }; });
-  el.innerHTML = cabLista('expressões comuns de conversa aparecem no seu deck', `${itens.filter((x) => x.n).length} de ${itens.length}`, 'São frases que a pessoa fala inteiras, sem montar palavra por palavra. Ajudam a não travar.')
+  const itens = EXPRESSOES.map((e, i) => { const a = r.expressoes[i]; return { id: `e${i}`, titulo: e.en, uso: `${e.pt}${e.variacoes.length > 1 ? ` Também vale: ${e.nome.slice(1, 4).join('; ')}.` : ''}`, n: a.n, achados: a, cat: a.n ? 'ok' : 'falta', ordem: a.n ? 1 : 0, sit: e.sit, busca: `${e.nome.join(' ')} ${e.pt} ${s[e.sit]}` }; });
+  el.innerHTML = cabLista('expressões e combinações comuns aparecem no seu deck', `${itens.filter((x) => x.n).length} de ${itens.length}`, 'São frases prontas e palavras que costumam andar juntas, como "make a decision". O site acha também com outras palavras no meio, em outro tempo ou com outra pessoa: "Do you need any help?" conta como "Do you need help".')
     .replace('<div id="lista">', `<section class="card entra"><div class="card-cab"><h2>Por situação</h2></div><ul class="partes sem-link">${SITUACOES.map(([id, nome]) => { const l = itens.filter((x) => x.sit === id), t = l.filter((x) => x.n).length, v = (t / l.length) * 100; return `<li><div><span class="parte-nome">${nome}</span>${barra(v, sinal(v)[0])}<b>${t} de ${l.length}</b></div></li>`; }).join('')}</ul></section><div id="lista">`);
   lista($('#lista', el), itens, { placeholder: 'Pesquise uma expressão', categorias: [['falta', 'Faltam'], ['ok', 'Já tem']].map(([id, t]) => ({ id, nome: `${t} (${itens.filter((x) => x.cat === id).length})` })) });
 }
@@ -135,6 +142,58 @@ function assuntos(el, r) {
     box.innerHTML = a.faltam.length ? `<h4>Palavras que faltam</h4><ul class="palavras">${a.faltam.map((w) => `<li><a lang="en" href="https://dictionary.cambridge.org/dictionary/english-portuguese/${w}" target="_blank" rel="noopener noreferrer">${w}</a></li>`).join('')}</ul>${a.sugestoes.length ? `<h4>Frases para criar cartas</h4><ul class="exs">${a.sugestoes.slice(0, 5).map(([en, pt]) => `<li><span lang="en">${esc(en)}</span><small>${esc(pt)}</small></li>`).join('')}</ul><button type="button" class="btn btn-sec btn-peq copiar-frases">${icone('copiar')} Copiar cartas</button>` : ''}` : `<p class="completo">${icone('check')} Você tem todas as palavras deste assunto.</p>`;
     $('.copiar-frases', box)?.addEventListener('click', () => copiar(a.sugestoes.slice(0, 5).map(([en, pt]) => `${en}\t${pt}`).join('\n'), 'Cartas copiadas'));
   } })));
+}
+
+/* ---------- Revisar cartas: só o que a pessoa escolheu ---------- */
+const MAX = 60;
+const vezes = (n) => plural(n, 'carta', 'cartas');
+const listaPares = (l) => `<ul class="revisa">${l.slice(0, MAX).map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const en = (t) => `<span lang="en">${esc(t)}</span>`, dobra = (titulo, n, corpo) => (n ? `<details class="dobra"><summary>${titulo} <b>${num(n)}</b></summary>${corpo}${n > MAX ? `<p class="mini">Mostrando ${MAX} de ${num(n)}.</p>` : ''}</details>` : '');
+const limpo = (t) => `<p class="completo">${icone('check')} ${t}</p>`;
+const REVISAO = {
+  repetidas(r) {
+    const v = r.revisar, iguais = r.cartas.repetidas - v.nOutra, tudo = iguais + v.nOutra + v.nQuase + v.mesma.length;
+    return ['Cartas repetidas', tudo ? 'Repetir não é erro quando o sentido muda. Veja cada caso antes de apagar.' : '', tudo
+      ? dobra('Iguais, com a mesma tradução', iguais, listaPares(r.repetidos.map(en)))
+        + dobra('Mesma frente, tradução diferente', v.nOutra, `<p class="mini">Pode ser outro sentido da mesma frase. Se for, vale manter.</p>${listaPares(v.outra.map(([a, b, c]) => `${en(a)}<small>${esc(b)}</small><small>${esc(c)}</small>`))}`)
+        + dobra('Quase iguais no inglês', v.nQuase, `<p class="mini">Muda só uma palavra leve, como "the" ou "just", ou a forma curta, como "I'm" e "I am".</p>${listaPares(v.quase.map(([a, b, c]) => `${en(a)}${en(b)}<small>${esc(c)}</small>`))}`)
+        + dobra('Mesma tradução, inglês diferente', v.mesma.length, `<p class="mini">São jeitos diferentes de dizer a mesma coisa. Uma dica no verso ajuda a saber qual é qual.</p>${listaPares(v.mesma.map((l) => l.map(en).join('')))}`)
+      : limpo('Nenhuma carta repetida.')];
+  },
+  escrita(r) {
+    const { ingles: i, portugues: p } = r.revisar, l = (x) => listaPares(x.map((e) => `<div class="troca"><s>${esc(e.de)}</s><b>${esc(e.para)}</b><em>${vezes(e.n)}</em></div><small>${esc(e.ex)}</small>`));
+    return ['Acentos e escrita', i.length + p.length ? 'O site só aponta o que dá para conferir por regra. Confira a frase antes de mudar.' : '', i.length + p.length ? dobra('Português: acentos e escrita', p.length, l(p)) + dobra('Inglês: apóstrofos, acentos e escrita', i.length, l(i)) : limpo('Nenhum problema de acento ou escrita encontrado.')];
+  },
+};
+function revisar(el, r) {
+  const montarLista = () => {
+    const pf = prefs(), caixa = $('#revisao', el); caixa.replaceChildren();
+    const bloco = (titulo, texto, html) => { const s = document.createElement('section'); s.className = 'card'; s.innerHTML = `<div class="card-cab"><h2>${titulo}</h2></div>${texto ? `<p class="mini">${texto}</p>` : ''}${html}`; caixa.appendChild(s); return s; };
+    if (pf.repetidas) bloco(...REVISAO.repetidas(r));
+    if (pf.escrita) bloco(...REVISAO.escrita(r));
+    if (pf.parecidas) {
+      const l = PARECIDAS.map((p, i) => ({ p, i, a: r.parecidas[i], tem: r.parecidas[i].filter((x) => x.n).length })), metade = l.filter((x) => x.tem && x.tem < x.p.lados.length);
+      const s = bloco('Parecidas, mas com outro sentido', `Seu deck mostra a diferença em ${l.filter((x) => x.tem === x.p.lados.length).length} de ${l.length} casos. ${metade.length ? `Em ${metade.length}, ele só tem um dos lados: uma carta com o outro ajuda a não confundir.` : ''}`, '');
+      for (const [g, nome] of GRUPOS_PARECIDAS) {
+        const d = document.createElement('details'); d.className = 'dobra'; const itens = l.filter((x) => x.p.grupo === g); d.innerHTML = `<summary>${nome} <b>${itens.length}</b></summary><div class="sanfona"></div>`; s.appendChild(d);
+        itens.sort((a, b) => (a.tem === a.p.lados.length) - (b.tem === b.p.lados.length) || b.tem - a.tem).forEach((x) => d.lastChild.appendChild(itemSanfona({ id: `s${x.i}`, titulo: x.p.nome, termos: [], rotuloCat: x.tem === x.p.lados.length ? 'Tem todos' : x.tem ? `Tem ${x.tem} de ${x.p.lados.length}` : 'Nenhum', corCat: x.tem === x.p.lados.length ? 'verde' : x.tem ? 'amarelo' : '', corpo: (box) => lados(box, x.p.lados.map((k, j) => ({ ...k, n: x.a[j].n, seu: x.a[j].ex[0] }))) })));
+      }
+    }
+    if (pf.sentidos) {
+      const l = SENTIDOS.map((x, i) => ({ x, i, a: r.sentidos[i] })).filter(({ a }) => a.n), so = l.filter(({ a }) => a.tem.some((t) => !t));
+      const s = bloco('Palavras com mais de um sentido', r.temTraducao ? (l.length ? `${so.length} de ${l.length} palavras do seu deck ainda têm um sentido comum sem carta. O site descobre o sentido pela tradução.` : 'Nenhuma das palavras conferidas está no seu deck.') : 'Para saber o sentido, o site precisa da tradução, e este arquivo não tem.', '');
+      if (r.temTraducao && l.length) { const d = document.createElement('details'); d.className = 'dobra'; d.innerHTML = `<summary>Ver as palavras <b>${l.length}</b></summary><div class="sanfona"></div>`; s.appendChild(d);
+        l.sort((a, b) => b.a.tem.filter((t) => !t).length - a.a.tem.filter((t) => !t).length).forEach(({ x, i, a }) => { const t = a.tem.filter(Boolean).length; d.lastChild.appendChild(itemSanfona({ id: `w${i}`, titulo: x.w, termos: [], rotuloCat: `${t} de ${x.sentidos.length} sentidos`, corCat: t === x.sentidos.length ? 'verde' : 'amarelo', corpo: (box) => lados(box, x.sentidos.map((k, j) => ({ ...k, n: a.tem[j], seu: a.ex[j] }))) })); }); }
+    }
+    if (!caixa.children.length) bloco('Nada escolhido', 'Marque acima o que você quer conferir nas suas cartas.', '');
+  };
+  el.innerHTML = `<section class="card entra">${escolhas('O que você quer conferir?')}<p class="nota-rodape">São avisos para você revisar. Eles não entram na nota, e a escolha vale também para o PDF.</p></section><div id="revisao" class="pilha"></div>`;
+  ligarEscolhas(el, montarLista); montarLista();
+}
+/** Cada sentido com uma carta da pessoa ou, se não houver, um exemplo para copiar. */
+function lados(box, l) {
+  box.innerHTML = `<ul class="lados">${l.map((x) => `<li><div class="lado-cab"><b>${esc(x.nome)}</b>${pilula(x.n ? ['verde', vezes(x.n)] : ['vermelho', 'Falta'])}</div>${x.sig ? `<p>${esc(x.sig)}</p>` : ''}<p class="lado-ex"><span lang="en">${esc(x.seu ? x.seu[0] : x.ex)}</span><small>${esc(x.seu ? x.seu[1] : x.pt)}</small></p>${x.n ? '' : `<button type="button" class="btn btn-sec btn-peq">${icone('copiar')} Copiar carta</button>`}</li>`).join('')}</ul>`;
+  const faltam = l.filter((x) => !x.n); $$('button', box).forEach((b, i) => b.addEventListener('click', () => copiar(`${faltam[i].ex}\t${faltam[i].pt}`, 'Carta copiada')));
 }
 
 /* ---------- O que melhorar ---------- */
@@ -162,10 +221,10 @@ function melhorar(el, r) {
   desenhar();
 }
 
-const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, assuntos, melhorar };
+const DESENHO = { resultado: resumo, vocabulario, gramatica, 'phrasal-verbs': phrasal, expressoes, assuntos, revisar, melhorar };
 async function pdf(botao, r) {
   if (botao.disabled) return; botao.disabled = true; const antes = botao.innerHTML; botao.innerHTML = `${icone('reiniciar', 'girando')} Preparando o PDF`;
-  try { const m = await import('../pdf/relatorio.js'); const { blob, nome } = await m.gerarPDF(r, DADOS); baixar(nome, blob); aviso('Relatório baixado'); } catch (e) { console.error(e); aviso('Não foi possível gerar o PDF. Recarregue a página e tente de novo.', 'erro', 5000); }
+  try { const m = await import('../pdf/relatorio.js'); const { blob, nome } = await m.gerarPDF(r, { ...DADOS, prefs: prefs() }); baixar(nome, blob); aviso('Relatório baixado'); } catch (e) { console.error(e); aviso('Não foi possível gerar o PDF. Recarregue a página e tente de novo.', 'erro', 5000); }
   botao.disabled = false; botao.innerHTML = antes;
 }
 

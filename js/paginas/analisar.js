@@ -4,6 +4,7 @@ import { $, aviso, esc, num } from '../ui.js';
 import { LIMITES } from '../analise/arquivo.js';
 import { analisarArquivo, analisarTexto, cancelar } from '../analise/cliente.js';
 import { resultado, salvarResultado } from '../armazenamento.js';
+import { escolhas, ligarEscolhas } from './escolhas.js';
 import { mapa, legenda, niveisDe } from '../mapa.js';
 
 let desenho = null, vez = 0;
@@ -18,6 +19,7 @@ const CHECA = [
   ['reiniciar', 'Phrasal verbs', 'Os mais comuns em conversa, até quando o objeto fica no meio, como em "turn it off".'],
   ['conversa', 'Expressões prontas', 'O que se usa para cumprimentar, reagir, pedir, ganhar tempo e dar opinião.'],
   ['cartas', 'Assuntos do dia a dia', 'Se as cartas têm palavras para falar de comida, viagem, trabalho, saúde e outros temas.'],
+  ['perguntas', 'Detalhes que mudam o sentido', 'Palavras parecidas, sentidos duplos, cartas repetidas, acentos e escrita. Você escolhe o que quer conferir.'],
   ['dicas', 'Sugestões para o seu deck', 'O que melhorar primeiro e cartas prontas, com tradução, para baixar e importar no Anki.'],
 ];
 const ETAPAS = [[0, 'Lendo as cartas'], [0.25, 'Procurando as palavras mais usadas'], [0.5, 'Checando gramática e phrasal verbs'], [0.75, 'Procurando expressões'], [0.97, 'Montando seu resultado']];
@@ -45,6 +47,7 @@ export function montar(el) {
         </div>
         <div class="solta-erro" role="alert" hidden></div>
       </div>
+      ${escolhas('Conferir também nas suas cartas')}
       <p class="privado">${icone('escudo')}<span>Seu arquivo é lido aqui no seu aparelho e não é enviado para lugar nenhum.</span></p>
       <div class="inicio-acoes">${salvo ? `<a class="btn btn-sec" href="#resultado">${icone('estatisticas')} Ver meu último resultado</a>` : ''}<button type="button" class="btn btn-fantasma" id="exemplo">${icone('play')} Ver com um deck de exemplo</button></div>
     </div>
@@ -62,6 +65,7 @@ export function montar(el) {
     <li><b>Troque o formato</b><span>Em "Formato de exportação", escolha "Notas em texto simples (.txt)".</span></li>
     <li><b>Exporte e envie aqui</b><span>Salve o arquivo e solte na caixa acima. Usa outro aplicativo? <a href="#duvidas">Veja como fazer</a>.</span></li></ol></section>`;
 
+  ligarEscolhas(el);
   desenho = mapa($('#mapa', el), { niveis: salvo ? niveisDe(salvo) : ilustracao(), resumo: salvo ? 'Mapa das 3.000 famílias de palavras mais usadas no seu último deck analisado.' : 'Ilustração do mapa de palavras: quase todas as mais usadas acesas, e cada vez menos nas seguintes.' });
 
   const caixa = $('#solta', el), espera = $('.solta-espera', el), anda = $('.solta-anda', el), erro = $('.solta-erro', el), entrada = $('#arquivo', el);

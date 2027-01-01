@@ -4,10 +4,11 @@ export const PAGINAS = [
   { id: 'resultado', titulo: 'Resultado', curto: 'Resultado', icone: 'estatisticas', grupo: 'Seu deck' },
   { id: 'duvidas', titulo: 'Dúvidas', curto: 'Dúvidas', icone: 'perguntas', grupo: 'Sobre o site' },
   { id: 'sobre', titulo: 'Sobre', curto: 'Sobre', icone: 'sobre', grupo: 'Sobre o site' },
+  { id: 'fontes', titulo: 'Fontes e referências', curto: 'Fontes', icone: 'livro', grupo: 'Sobre o site' },
   { id: 'termos', titulo: 'Termos e privacidade', curto: 'Termos', icone: 'escudo', grupo: 'Sobre o site' },
   { id: 'config', titulo: 'Configurações', curto: 'Ajustes', icone: 'config', grupo: 'Preferências' },
 ];
-export const ABAS = [['resultado', 'Resumo'], ['vocabulario', 'Vocabulário'], ['gramatica', 'Gramática'], ['phrasal-verbs', 'Phrasal verbs'], ['expressoes', 'Expressões'], ['assuntos', 'Assuntos'], ['melhorar', 'O que melhorar']];
+export const ABAS = [['resultado', 'Resumo'], ['vocabulario', 'Vocabulário'], ['gramatica', 'Gramática'], ['phrasal-verbs', 'Phrasal verbs'], ['expressoes', 'Expressões'], ['assuntos', 'Assuntos'], ['revisar', 'Revisar cartas'], ['melhorar', 'O que melhorar']];
 export function lerRota() {
   const h = location.hash.slice(1);
   if (ABAS.some(([id]) => id === h)) return { id: 'resultado', aba: h };

@@ -8,7 +8,7 @@ const EH_VERBO = new Set();
 let total = 0;
 FREQUENCIA.split('\n').forEach((linha, i) => {
   const [w, n, v, formas] = linha.split('|');
-  PALAVRAS.push({ w, n: +n, verbo: v === 'v' });
+  PALAVRAS.push({ w, n: +n, verbo: v === 'v', formas: formas ? formas.split(' ') : [] });
   total += +n;
   if (!FAMILIA.has(w)) FAMILIA.set(w, i);
   if (formas) formas.split(' ').forEach((f) => { if (!FAMILIA.has(f)) FAMILIA.set(f, i); });

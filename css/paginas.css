@@ -168,3 +168,19 @@
 @media (max-width: 1023px) { .btn-peq, .chip { min-height: 44px; } .segmentos button { min-height: 44px; } }
 .copiar-frases { margin-top: 14px; }
 @media (max-width: 560px) { .segmentos:has([data-lote]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .segmentos [data-lote] { padding-inline: 6px; white-space: normal; } }
+.palavras .da-fala::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--marca-t); margin-right: 7px; }
+.licenca { margin-top: 6px !important; font-size: .8rem !important; color: var(--texto-3) !important; }
+.pagina > section > h2 { font-size: var(--fs-xl); }
+
+/* O que conferir e a revisão das cartas */
+.escolhas { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; } .card > .escolhas { margin: 0; }
+.escolhas legend { padding: 0; margin-bottom: 10px; font-weight: 650; } .escolhas > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.escolhas label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--borda-2); border-radius: var(--r); cursor: pointer; font-size: .92rem; transition: border-color var(--t-rapido), background var(--t-rapido); }
+.escolhas label:has(:checked) { border-color: var(--marca); background: color-mix(in srgb, var(--marca) 12%, transparent); } .escolhas label:has(:focus-visible) { outline: 2px solid var(--marca-t); outline-offset: 2px; }
+.escolhas input { width: 18px; height: 18px; margin: 0; accent-color: var(--marca); flex: none; }
+.pilha { display: grid; gap: var(--e4); margin-top: var(--e4); } .pilha > * { min-width: 0; margin: 0; }
+.dobra { border-top: 1px solid var(--borda); } .dobra > summary { cursor: pointer; padding: 14px 0; font-weight: 600; min-height: 48px; } .dobra > summary b { color: var(--texto-2); font-weight: 550; margin-left: 4px; } .dobra > .mini { margin: 0 0 10px; } .dobra > .sanfona { margin-bottom: 14px; }
+.revisa { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; } .revisa li { padding: 10px 14px; border-radius: var(--r); background: var(--card-2); overflow-wrap: anywhere; } .revisa span, .revisa small { display: block; } .revisa small { color: var(--texto-2); font-size: .85rem; }
+.troca { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; } .troca s { color: var(--texto-2); } .troca b { color: var(--verde-t, var(--verde)); } .troca em { font-style: normal; font-size: .85rem; color: var(--texto-2); margin-left: auto; }
+.lados { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .lados li { padding: 12px 14px; border-radius: var(--r); background: var(--card-2); } .lado-cab { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; } .lados p { margin: 4px 0 0; } .lado-ex span { display: block; font-weight: 500; color: var(--texto); } .lado-ex small { color: var(--texto-2); font-size: .85rem; } .lados .btn { margin-top: 10px; background: var(--card); }
+.perto { margin: 0; font-weight: 500; color: var(--texto); }

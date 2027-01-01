@@ -10,7 +10,8 @@ const pct = (x) => Math.round(Math.max(0, Math.min(1, x)) * 1000) / 10;
 
 export function pontuar(r, { ESTRUTURAS, PHRASAL, EXPRESSOES, ALVO_CARTAS }) {
   const f = Object.fromEntries(r.vocab.faixas.map((x) => [x.ate, x.tem]));
-  const vocabulario = pct(0.5 * (f[1000] / 1000) + 0.3 * ((f[2000] - f[1000]) / 1000) + 0.2 * ((f[3000] - f[2000]) / 1000));
+  const falado = r.fontes.find((x) => x.id === 'falado').pct;
+  const vocabulario = pct(0.4 * (f[1000] / 1000) + 0.2 * ((f[2000] - f[1000]) / 1000) + 0.15 * ((f[3000] - f[2000]) / 1000) + 0.25 * (falado / 100)); // 25%: lista de inglês falado do NGSL
   let pg = 0, tg = 0, presentes = 0, firmes = 0;
   ESTRUTURAS.forEach((e, i) => { const n = r.gramatica[i].n, alvo = ALVO_CARTAS[e.peso]; tg += e.peso; pg += e.peso * Math.min(1, n / alvo); if (n) presentes++; if (n >= alvo) firmes++; });
   const gramatica = pct(pg / tg);
@@ -27,7 +28,7 @@ export function pontuar(r, { ESTRUTURAS, PHRASAL, EXPRESSOES, ALVO_CARTAS }) {
   const cob = r.vocab.cobertura, t2 = f[2000] / 20, t3 = f[3000] / 30;
   const perguntas = [
     { id: 'abrange', p: 'Abrange boa parte do inglês mais usado?', s: t3 >= 70 ? 2 : t2 >= 50 ? 1 : 0 },
-    { id: 'conversa', p: 'Ajuda a ficar confortável em uma conversa?', s: cob >= 90 && gramatica >= 65 && essenciaisPhr >= 50 ? 2 : cob >= 80 && gramatica >= 35 ? 1 : 0 },
+    { id: 'conversa', p: 'Ajuda a ficar confortável em uma conversa?', s: cob >= 90 && falado >= 80 && gramatica >= 65 && essenciaisPhr >= 50 ? 2 : cob >= 80 && gramatica >= 35 ? 1 : 0 },
     { id: 'entender', p: 'Ajuda a entender bastante de filmes e séries?', s: cob >= 95 ? 2 : cob >= 85 ? 1 : 0 },
   ];
   return { total, nivel: NIVEIS.find((n) => total >= n.min).id, partes, presentes, firmes, essenciaisPhr: Math.round(essenciaisPhr), perguntas };
