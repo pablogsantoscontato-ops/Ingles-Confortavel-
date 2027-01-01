@@ -10,7 +10,7 @@ abrir|How's it going?;How is everything;How are things;How have things been|Como
 abrir|Nice to meet you;Good to meet you;Pleased to meet you|Prazer em te conhecer.
 abrir|Long time no see|Quanto tempo!
 abrir|See you later;See you tomorrow;See you soon;See you then|Até mais.
-abrir|Take care|Se cuida.
+abrir|^Take care$|Se cuida.
 abrir|Have a good _;Have a nice _;Have a great _|Tenha um bom dia.
 abrir|I have to go;I gotta go;I've got to go;I should get going|Tenho que ir.
 abrir|Good morning;Good afternoon;Good evening|Bom dia.
@@ -30,7 +30,7 @@ reagir|^I see$|Entendi.
 reagir|Congratulations;Good job;Well done|Parabéns!
 tempo|Let me see;Let me think|Deixa eu ver.
 tempo|You know what I mean;If you know what I mean|Você entende o que eu quero dizer?
-tempo|I mean|Quer dizer...
+tempo|^I mean|Quer dizer...
 tempo|What do you mean?|O que você quer dizer?
 tempo|How do you say|Como se diz...?
 tempo|Can you repeat that;Could you repeat that;Can you say that again;Could you say that again;Say that again|Você pode repetir?
@@ -75,7 +75,7 @@ rotina|I feel like _|Estou com vontade de...
 rotina|I'm on my way;On my way;On his way;On her way;On our way;On their way;On your way|Estou a caminho.
 rotina|Right now|Agora mesmo.
 rotina|A little bit;A bit|Um pouquinho.
-rotina|~be used to;~get used to|Estou acostumado com...
+rotina|~be used to%;~get used to%|Estou acostumado com...
 rotina|As soon as possible|O mais rápido possível.
 rotina|All day long;All day|O dia todo.
 rotina|On time|Na hora marcada.
@@ -97,8 +97,8 @@ informal|Gonna|Vou... (going to)
 informal|Wanna|Quero... (want to)
 informal|Gotta|Tenho que... (have got to)
 informal|Ain't|Não é; não está (bem informal)
-informal|Dunno;I don't know|Não sei.
-informal|Lemme;Let me|Deixa eu...
+informal|Dunno|Não sei.
+informal|Lemme|Deixa eu...
 informal|Y'all;You guys|Vocês; pessoal
 informal|My bad|Foi mal.
 informal|Come on|Ah, vai! Anda!
@@ -253,13 +253,13 @@ opinar|I have mixed feelings|Estou dividido
 opinar|As far as I'm concerned|No que me diz respeito
 opinar|It's a waste of time;Waste of time|É perda de tempo
 opinar|You have a point;You've got a point|Você tem certa razão
-opinar|I'm into _;I'm not into _|Eu curto...
+opinar|~be into _;~be not into _|Eu curto...
 opinar|I'm a big fan of;Not a big fan of|Sou muito fã de...
 opinar|It's not my thing;Not my thing|Não é a minha praia
 opinar|I see what you mean;I see your point|Entendo o que você quer dizer
 opinar|Maybe you're right|Talvez você tenha razão
 opinar|There's no point in;There is no point|Não adianta
-opinar|I can't stand|Não suporto
+opinar|I can't stand%|Não suporto
 rotina|I'm starving|Estou morrendo de fome
 rotina|I'm exhausted;I'm worn out|Estou exausto
 rotina|I'm broke|Estou sem dinheiro
@@ -281,10 +281,10 @@ rotina|Last minute;At the last minute|Última hora
 rotina|On the phone|No telefone
 rotina|Instead of|Em vez de
 informal|It's all good;All good|Sem problema
-informal|I'm down;I'm in|Topo
+informal|I'm down;I'm in$|Topo
 informal|Give me a break|Dá um tempo
 informal|It's killing me|Está me matando
-informal|Piece of cake|Moleza
+informal|^Piece of cake;~be a piece of cake|Moleza
 informal|You bet|Pode apostar
 informal|Screw it;Forget it|Esquece
 informal|Get out of here|Sai daqui; não brinca
@@ -353,4 +353,25 @@ combina|heavy rain;heavy traffic|Chuva forte, trânsito pesado
 combina|strong coffee;strong accent|Café forte, sotaque forte
 combina|high school|Ensino médio
 combina|best friend|Melhor amigo
-combina|fast food;junk food|Comida rápida, besteira`;
+combina|fast food;junk food|Comida rápida, besteira
+abrir|I haven't seen you in ages;It's been a while;It's been ages|Faz tempo que não te vejo
+abrir|I'll let you know|Eu te aviso
+abrir|Say hello to|Manda um abraço para
+reagir|Same here|Eu também, aqui é igual
+reagir|Tell me about it|Nem me fale
+reagir|Who cares|Quem se importa?
+reagir|Don't worry about it|Não se preocupe com isso
+pedir|Feel free to|Fique à vontade para
+pedir|For here or to go|Para comer aqui ou para levar?
+pedir|Can I get you anything;Can I get you something|Quer que eu traga algo para você?
+opinar|I can't afford|Não tenho dinheiro para
+opinar|~be sick of;~be tired of;~be fed up with|Estar cansado, de saco cheio de
+opinar|~be not in the mood;~be in the mood|Estar sem vontade, estar com vontade
+rotina|It's time to|Está na hora de
+rotina|I need a break|Preciso de uma pausa
+rotina|I have plans;~have plans|Já tenho compromisso
+informal|None of your business;Mind your own business|Não é da sua conta
+informal|Fingers crossed;~cross my fingers;~keep my fingers crossed|Dedos cruzados, tomara
+informal|~slip my mind|Esquecer sem querer
+tempo|Keep in mind;~keep that in mind|Lembre-se de que
+tempo|~have to do with|Ter a ver com`;

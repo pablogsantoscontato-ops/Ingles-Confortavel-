@@ -82,7 +82,7 @@ export function lerAnki(texto) {
     const fim = texto.indexOf('\n'); const l = (fim < 0 ? texto : texto.slice(0, fim)).trim();
     const m = /^#([a-z ]+):\s*(.*)$/i.exec(l); if (!m) break;
     const chave = m[1].toLowerCase();
-    if (chave === 'separator') sep = SEPARADORES[m[2].toLowerCase()] ?? (m[2].length === 1 ? m[2] : null);
+    if (chave === 'separator') sep = (Object.hasOwn(SEPARADORES, m[2].toLowerCase()) ? SEPARADORES[m[2].toLowerCase()] : null) ?? (m[2].length === 1 ? m[2] : null);
     else if (/ column$/.test(chave)) { const c = parseInt(m[2], 10) - 1; tecnicas.add(c); if (chave === 'deck column') colunaDeck = c; }
     else if (chave === 'deck') deck = m[2].slice(0, 200);
     texto = fim < 0 ? '' : texto.slice(fim + 1);

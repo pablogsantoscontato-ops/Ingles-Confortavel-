@@ -2,7 +2,7 @@
 import { PAGINAS, lerRota } from './rotas.js';
 import { icone, logo } from './icones.js';
 import { $, $$, aplicarPreferenciasVisuais, escalonar, instalarOndulacao } from './ui.js';
-import { prefs, salvarPrefs } from './armazenamento.js';
+import { prefs, salvarPrefs, apagarResultado } from './armazenamento.js';
 
 let atual = null, modulo = null, vez = 0;
 
@@ -61,7 +61,7 @@ async function navegar() {
   modulo?.desmontar?.();
   const raiz = document.createElement('div'); raiz.className = 'pagina'; main.replaceChildren(raiz);
   const mudou = atual !== rota.id; atual = rota.id; modulo = mod;
-  try { await mod.montar(raiz, rota); } catch (e) { console.error(e); raiz.innerHTML = '<div class="card"><h1>Algo deu errado nesta página</h1><p>Recarregue o site. Se continuar, apague os dados em <a href="#config">Configurações</a>.</p></div>'; }
+  try { await mod.montar(raiz, rota); } catch (e) { console.error(e); if (rota.id === 'resultado') apagarResultado(); raiz.innerHTML = '<div class="card"><h1>Algo deu errado nesta página</h1><p>Recarregue o site e envie o deck de novo. Se continuar, apague os dados em <a href="#config">Configurações</a>.</p></div>'; }
   escalonar(raiz);
   if (mudou) window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -81,4 +81,4 @@ for (const t of ['dragover', 'drop']) window.addEventListener(t, (e) => e.preven
 window.addEventListener('hashchange', navegar);
 window.addEventListener('prefs', () => { aplicarPreferenciasVisuais(); rotuloTema(); modulo?.aoMudarPrefs?.(); });
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (prefs().tema === 'sistema') window.dispatchEvent(new Event('prefs')); });
-navegar();
+if (!window.emMoldura) navegar();

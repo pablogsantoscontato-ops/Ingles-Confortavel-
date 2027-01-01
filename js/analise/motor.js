@@ -98,6 +98,12 @@ const ADVERBIO = new Set('right just so much a lot more all even really back ver
 const PODE_ADV = new Set('about to for at on after back with like around forward'.split(' '));
 const NAO_OBJETO = new Set('right left straight all just really very so too there here then now again home even only also always'.split(' '));
 const FECHA_OBJ = new Set('please and but or so when if because before after for now then again today tonight yet already to with at in from later tomorrow yesterday until by first right'.split(' '));
+// sentido literal, de lugar: "ran into the house", "look out the window", "go on the trip"
+const LUGAR = {
+  'run into': /^(?:house|room|building|store|street|kitchen|woods|bathroom|school|water|garage|yard|park)$/, 'run out of': /^(?:house|room|building|store|kitchen|bathroom|school|class|office|car)$/,
+  'look out': /^(?:window|door)$/, 'go on': /^(?:trip|vacation|date|diet|cruise|tour|hike|walk|ride|strike|bus|train|internet|stage)$/,
+};
+const literal = (nome, toks, j) => { const re = LUGAR[nome]; if (!re) return false; const k = ehPalavra(toks[j] || ',') && /^(?:a|an|the|my|your|his|her|our|their|of)$/.test(toks[j]) ? j + 1 : j; return re.test(toks[k] || '') || (nome === 'go on' && /^(?:vacation|strike)$/.test(toks[j] || '')); };
 function acharPhrasals(toks, achou) {
   for (let i = 0; i < toks.length - 1; i++) {
     const t = toks[i]; if (!ehPalavra(t)) continue;
@@ -107,6 +113,8 @@ function acharPhrasals(toks, achou) {
       if (p.every((x, j) => toks[i + 1 + j] === x)) {
         const dep = toks[i + 1 + p.length];
         if (v === 'get' && p[0] === 'over' && (dep === 'here' || dep === 'there')) continue;
+        if (v === 'get' && p[0] === 'to' && p.length === 1 && t === 'got' && ['have', 'has', 'had'].includes(toks[i - 1])) continue; // "I've got to go" é obrigação
+        if (literal(`${v} ${p.join(' ')}`, toks, i + 1 + p.length)) continue;
         if (v === 'go' && p.length === 1 && p[0] === 'by' && (dep === 'car' || dep === 'bus' || dep === 'train')) continue;
         achou.add(k);
         if (v === 'get' && p.join(' ') === 'out of') continue; // "get out of here" também é "get out"
@@ -123,6 +131,7 @@ function acharPhrasals(toks, achou) {
         let j = i + 2; const max = i + (certo ? 7 : 4);
         while (j < toks.length && j < max && ehPalavra(toks[j]) && toks[j] !== p[0] && !CORTA.has(toks[j])) j++;
         const dep = toks[j + p.length];
+        if (v === 'let' && toks[i + 1] === 'us' && j > i + 2) continue; // "let's keep in touch"
         if (!p.every((z, m) => toks[j + m] === z) || (p.length === 1 && ['on', 'in', 'off', 'over', 'down', 'up'].includes(p[0]) && DEPOIS.has(dep))) continue;
         if (certo || dep === undefined || !ehPalavra(dep) || FECHA_OBJ.has(dep)) { achou.add(k); break; }
       }
@@ -235,7 +244,7 @@ export function analisar(texto, { nome = '', progresso = () => {} } = {}) {
   const ganho = (n) => faltam.slice(0, n).reduce((s, k) => s + PALAVRAS[k].n, 0) / TOTAL_USO * 100;
   const uso = [...usos.subarray(0, 5000)];
   const r = {
-    versao: 6, quando: new Date().toISOString(), nome: nome.slice(0, 120), deck: deck || ([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
+    versao: 7, quando: new Date().toISOString(), nome: limparCampo(nome).slice(0, 120), deck: limparCampo(deck) || limparCampo([...decks].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''), nDecks: decks.size,
     invertido: cols.pt >= 0 && cols.en > cols.pt, temTraducao: cols.pt >= 0,
     cartas: c, palavras: nPalavras, media: nPalavras / c.analisadas,
     vocab: { uso, familias: conhecidas + fora.size, naLista: conhecidas, firmes, cobertura: (cob / TOTAL_USO) * 100, faixas, faltam, tem: [...usos].map((n, k) => [k, n]).filter(([k, n]) => n && k < 3000), ganho100: ganho(100), ganho300: ganho(300) },

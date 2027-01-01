@@ -1,6 +1,15 @@
 /* Roda antes de desenhar a página: aplica tema, tamanho do texto e animações (evita "piscar"). JavaScript antigo de propósito. */
 (function () {
   var h = document.documentElement;
+  // dentro da página de outra pessoa, o site não abre: evita cliques enganados e cópias que fingem ser ele
+  if (window.top !== window.self) {
+    h.style.display = 'none';
+    document.addEventListener('DOMContentLoaded', function () {
+      document.body.textContent = ''; var a = document.createElement('a'); a.href = location.origin + location.pathname; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Abrir o Inglês Confortável'; a.style.cssText = 'display:block;padding:32px;font-size:18px';
+      document.body.appendChild(a); h.style.display = '';
+    });
+    window.emMoldura = true; return;
+  }
   try {
     var p = JSON.parse(localStorage.getItem('ingles-confortavel:prefs') || '{}'), t = p.tema || 'escuro';
     if (t === 'sistema') t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';

@@ -11,8 +11,10 @@ export const CLASSES = {
   det: 'the/a/an/my/your/his/her/our/their/this/that/these/those/some',
   adv: 'not/never/ever/just/already/always/also/only/really/still/even/probably/actually/recently/finally/usually/often/sometimes/definitely/almost/all/both/so/now/currently/kind',
   aux: 'do/does/did/am/is/are/was/were/have/has/had/will/would/can/could/should/must/might/may',
+  pron: 'i/you/he/she/it/we/they',
+  parente: 'mom/mother/dad/father/brother/sister/son/daughter/wife/husband/boyfriend/girlfriend/friend/boss/neighbor/teacher/roommate/uncle/aunt/cousin/grandma/grandpa/grandmother/grandfather/dog/cat/phone/car/job/head/back/stomach',
   modal: 'will/would/can/could/should/must/might/may/not',
-  adjn: 'been/had/done/gone/got/gotten/come/become/used/supposed/married/tired/scared/bored/excited/interested/worried/left/let/run/put/set/read/cut/hit/bet/quit/red/shed/meant/kept/felt/become/drunk/finished/cost/hurt',
+  adjn: 'been/had/done/gone/got/gotten/come/become/used/supposed/married/tired/scared/bored/excited/interested/worried/left/let/run/put/set/read/cut/hit/bet/quit/red/shed/meant/kept/felt/become/drunk/finished/cost/hurt/closed/broken/lost/crowded/surprised/pleased/disappointed/annoyed/located/exhausted/relaxed/stressed',
 };
 const TOK = (w) => ` ${w}:[BSPNG]*(?= )`;
 function atomo(a) {
@@ -44,11 +46,11 @@ export function compilar(padrao) {
 }
 
 /* ---------- Condicionais: olham a frase inteira ---------- */
-const TEM_IF = / if:/, INDIRETO = / (?:know|knows|knew|wonder|wondering|ask|asked|asking|sure|see|check|tell me|care|mind|remember|even|as|only|what|like):?[BSPNG]* if:/;
+const TEM_IF = / if:/, INDIRETO = / (?:ask|asks|asked|asking|tell|told|wonder|wondered|see|know|check|find out):[BSPNG]* (?:me|you|him|her|us|them):[BSPNG]* if:| (?:know|knows|knew|wonder|wondering|ask|asked|asking|sure|see|check|tell me|care|mind|remember|even|as|only|what|like):?[BSPNG]* if:/;
 const TERCEIRO = / (?:would|could|might|should):[A-Z]*(?: not:)? (?:[a-z]+:[A-Z]* )?have:[A-Z]*(?: [a-z]+:[A-Z]*)? [a-z]+:[A-Z]*N/;
 const SEGUNDO_IF = / if:(?: [a-z']+:[A-Z]*){1,3}? (?:were:|[a-z]+:[A-Z]*P|did:|could:)/, MODAL_2 = / (?:would|could|might):/;
 const FUTURO = / (?:will|can|should|must|may|might|gonna|could):| going:G to:/;
-const IMPERATIVO = compilar('^ please? @B'), IMPERATIVO_FIM = / ,: (?:please:B? |do: not: )?(?!i:|you:|he:|she:|it:|we:|they:)[a-z]+:[A-Z]*B/;
+const IMPERATIVO = compilar('^ please? @B'), IMPERATIVO_FIM = / ,: (?:please:B? |just: |then: |do:[A-Z]* not: )?(?!i:|you:|he:|she:|it:|we:|they:)[a-z]+:[A-Z]*B/;
 /** 0 a 3, ou -1 se a frase não é condicional. */
 export function tipoCondicional(cod) {
   if (!TEM_IF.test(cod) || INDIRETO.test(cod)) return -1;

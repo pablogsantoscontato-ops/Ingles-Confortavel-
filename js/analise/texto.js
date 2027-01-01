@@ -34,7 +34,7 @@ IRREG.forEach(([b, p, n]) => { EH_VERBO.add(b); p.split(',').forEach((x) => PASS
 `work love like help need want drink dream call play talk walk look turn try use live ask stop start stay watch wait move change open close check care worry plan visit study cook clean travel answer
 rest smile laugh cry sign order book fix pick hope wish thank mind matter dance exercise practice pass rain snow cheer hurry mess end point drop follow sleep park guess sound text email google trust name fire
 damage surprise wrap wrap trick fool stress list share charge rush cheat bother`.split(/\s+/).forEach((v) => EH_VERBO.add(v));
-['being', 'left', 'like', 'well'].forEach((w) => w !== 'like' && EH_VERBO.delete(w));
+['being', 'left', 'like', 'well', 'saw', 'felt', 'fell', 'found', 'wound', 'ground', 'lit', 'led'].forEach((w) => w !== 'like' && EH_VERBO.delete(w));
 const NAO_ING = new Set('thing nothing something anything everything morning evening king ring spring string wing during ceiling wedding building clothing interesting exciting boring amazing sing bring swing cling sting sibling darling pudding embarrassing annoying disgusting surprising confusing charming sterling'.split(' '));
 const NAO_ED = new Set('bed red need speed seed feed blood hundred indeed naked wicked sacred shed bleed breed weed greed exceed succeed proceed embed tired bored excited interested worried scared married embarrassed confused'.split(' '));
 
@@ -48,6 +48,7 @@ function marcas(w) {
   const v = (b) => b && EH_VERBO.has(b);
   if (w === 'be') m = 'B';
   else if (['am', 'is', 'are', 'us', 'this', 'his', 'its', 'yes', 'always'].includes(w)) m = '';
+  else if (w === 'was') m = 'P';
   else {
     if (EH_VERBO.has(w)) m += 'B';
     if (w.endsWith('s') && !w.endsWith('ss') && ((base !== w && v(base)) || v(w.slice(0, -1)))) m += 'S'; // "lives" é de life e de live
@@ -87,8 +88,12 @@ export function limparCampo(txt) {
 const CONTR = { "can't": 'can not', "won't": 'will not', "shan't": 'shall not', cannot: 'can not', "let's": 'let us', "y'all": "y'all", "ain't": "ain't", "o'clock": "o'clock", "ma'am": "ma'am", "'cause": 'because', "'em": 'them', im: 'i am', dont: 'do not', didnt: 'did not', doesnt: 'does not', isnt: 'is not', cant: 'can not', ive: 'i have', youre: 'you are', thats: 'that is', "c'mon": 'come on' };
 const COM_S = new Set('he she it that what who where when how why there here this everything something nothing everyone everybody someone somebody nobody one'.split(' '));
 // "she's worked here" é has; "it's broken" é is
-const HAS = new Set('been got had worked lived seen known become heard eaten come grown taken given written met studied learned tried always never already'.split(' '));
+const HAS = new Set('been got had worked lived seen known become heard eaten come grown taken given written met studied learned tried gone always never already'.split(' '));
 const SEG_IS = new Set('not a an the going so very really too just my your his her our their'.split(' '));
+
+// "he's finished his homework": particípio com objeto logo depois só pode ser has
+const OBJETO = new Set('a an the my your his her our their it me him us them this that'.split(' '));
+const temObjeto = (c, j) => marcas(c[j] || '').includes('N') && OBJETO.has(c[j + 1] || '');
 
 /** Uma frase → lista de palavras em minúsculas, mais "," e "?" quando ajudam a entender a estrutura. */
 export function palavras(frase) {
@@ -108,7 +113,8 @@ export function palavras(frase) {
       else if (s === 've') out.push('have');
       else if (s === 'll') out.push('will');
       else if (s === 'd') { let j = i + 1; while (/^(not|never|already|just|always|ever)$/.test(crus[j] || '')) j++; const mk = marcas(crus[j] || ''); out.push(prox === 'better' || (mk.includes('N') && !mk.includes('B')) ? 'had' : 'would'); }
-      else if (COM_S.has(b) || SEG_IS.has(prox) || marcas(prox).includes('G')) { const q = /^(already|never|always|just|also|only|not)$/.test(prox) ? crus[i + 2] || '' : prox; out.push(HAS.has(q) && b !== 'here' ? 'has' : 'is'); };
+      else if (COM_S.has(b) || SEG_IS.has(prox) || marcas(prox).includes('G')) { const q = /^(already|never|always|just|also|only|not)$/.test(prox) ? crus[i + 2] || '' : prox; out.push((HAS.has(q) && b !== 'here') || temObjeto(crus, prox === q ? i + 1 : i + 2) || (/^(?:what|where|who|how)$/.test(b) && /^(?:he|she|it)$/.test(prox) && /^(?:been|got|done|gone|said)$/.test(crus[i + 2] || '')) ? 'has' : 'is'); }
+      else if (/^(?:been|gone|got)$/.test(prox)) out.push('has'); // "my brother's been sick"
       if (ve) out.push('have');
       continue;
     }
@@ -123,3 +129,5 @@ export function frases(txt) {
 }
 /** Escrita usada pelos padrões: " i: have:BN been:N working:G ?:" */
 export const codificar = (toks) => toks.map((t) => ` ${t}:${ehPalavra(t) ? marcas(t) : ''}`).join('') + ' ';
+/** Verbo na forma básica? */
+export const ehBase = (w) => EH_VERBO.has(w);
